@@ -1458,7 +1458,7 @@ a.telbtn .ic{width:13px;height:13px}
     <div class="sheet-b">
       <div class="block" style="margin-top:0">
         <h4>작성자</h4>
-        <div class="field"><input id="setWorker" type="text" placeholder="예) 생산과장"></div>
+        <div class="field"><input id="setWorker" type="text" placeholder="예) 갈민기"></div>
       </div>
       <div class="block">
         <h4>구글 시트 연동 주소 (Apps Script 웹앱 /exec)</h4>
@@ -1649,7 +1649,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.5 · 2026-12-07';
+  var VERSION = 'v2.5.2 · 2026-12-07';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -1697,7 +1697,10 @@ a.telbtn .ic{width:13px;height:13px}
   /* 미완료 사유 · 예비 부품 · 작업자 */
   var HOLD_REASONS = ['부품 배송 대기', '업체 방문 예정', '주말 작업', '원인 파악 중'];
   var WARRANTY_OPTS = [{ m: 3, label: '3개월' }, { m: 6, label: '6개월' }, { m: 12, label: '1년' }, { m: 24, label: '2년' }];
-  var DEFAULT_WORKERS = ['데이몬', '김반장', '자체'];
+  var DEFAULT_WORKER = '갈민기';                      /* 기본 작성자 */
+  var DEFAULT_WORKERS = ['갈민기', '이영기', '박상준', '자체'];
+  /* 템플릿에서 온 이름 — 현장 기기에 남아 있으면 아래에서 한 번만 걷어낸다 */
+  var TEMPLATE_WORKERS = ['데이몬', '김반장'];
 
   /* 증상별 재발 방지 점검 포인트(보고서 5번) */
   var PREVENT = {
@@ -1905,7 +1908,7 @@ a.telbtn .ic{width:13px;height:13px}
   function blankDB() {
     return {
       v: 2, updatedAt: nowStamp(),
-      settings: { pinHash: '', worker: '생산과장', syncUrl: SYNC_URL, folderId: '', lastSheetSync: '', sheetSynced: {} },
+      settings: { pinHash: '', worker: DEFAULT_WORKER, syncUrl: SYNC_URL, folderId: '', lastSheetSync: '', sheetSynced: {} },
       equipments: DEFAULT_EQUIP.slice(),
       customSymptomsByEquip: {},
       customActions: [],     /* 직접입력한 조치 내역 */
@@ -1981,6 +1984,8 @@ a.telbtn .ic{width:13px;height:13px}
     if (String(d.settings.syncUrl || '').indexOf('AKfycbyd0h5QU4eZ2DUXlQLmnBb7') >= 0) {
       d.settings.syncUrl = SYNC_URL;
     }
+    /* 기본 작성자가 생산과장(템플릿 기본값)인 기기는 갈민기로 옮긴다 */
+    if (String(d.settings.worker || '') === '생산과장') d.settings.worker = DEFAULT_WORKER;
     var list = DEFAULT_EQUIP.slice();
     (Array.isArray(d.equipments) ? d.equipments : []).forEach(function (n) {
       if (n && list.indexOf(n) < 0) list.push(n);
@@ -2037,6 +2042,14 @@ a.telbtn .ic{width:13px;height:13px}
       if (w && workers.indexOf(w) < 0) workers.push(w);
     });
     d.workers = workers.length ? workers : DEFAULT_WORKERS.slice();
+    /* 템플릿 이름(데이몬·김반장)이 남은 기기 — 현장 이름으로 바꾸고, 직접 추가한 이름은 남긴다 */
+    if (d.workers.some(function (w) { return TEMPLATE_WORKERS.indexOf(w) >= 0; })) {
+      var field = DEFAULT_WORKERS.slice();
+      d.workers.forEach(function (w) {
+        if (TEMPLATE_WORKERS.indexOf(w) < 0 && field.indexOf(w) < 0) field.push(w);
+      });
+      d.workers = field;
+    }
     var holds = [];
     HOLD_REASONS.concat(Array.isArray(d.holdReasons) ? d.holdReasons : []).forEach(function (h) {
       h = String(h == null ? '' : h).trim().slice(0, 24);
@@ -2171,7 +2184,7 @@ a.telbtn .ic{width:13px;height:13px}
       cause: '', repairType: '', settle: '해당없음', holdReason: '', dueDate: '',
       warrantyMonths: 0, warrantyUntil: '', priority: '보통',
       followUp: false, followMemo: '', followUntil: '',
-      worker: (DB && DB.settings && DB.settings.worker) || '데이몬'
+      worker: (DB && DB.settings && DB.settings.worker) || DEFAULT_WORKER
     };
   }
 
@@ -3235,7 +3248,7 @@ a.telbtn .ic{width:13px;height:13px}
         return r;
       });
     }).then(function (res) {
-      if (btn) { btn.disabled = false; btn.textContent = label; }
+      if (btn) { btn.disabled = false; btn.innerHTML = label; }
       if (res.failed) {
         setSyncState('warn', '시트 미전송');
         toast('기기에는 저장했습니다 — 시트 전송 실패 (' + res.left + '건 남음). 연결되면 상단 저장을 다시 눌러 주세요');
@@ -3248,7 +3261,7 @@ a.telbtn .ic{width:13px;height:13px}
       toast('시트에 저장·동기화했습니다 · ' + (res.sent ? '기록 ' + res.sent + '건 전송' : '보낼 기록 없음(최신)') +
         (photoSent ? ' · 사진 ' + photoSent + '장' : '') + (queueLeft ? ' · 사진 ' + queueLeft + '장 대기' : ''));
     }).catch(function () {
-      if (btn) { btn.disabled = false; btn.textContent = label; }
+      if (btn) { btn.disabled = false; btn.innerHTML = label; }
       setSyncState('warn', '시트 미전송');
       toast('기기에는 저장했습니다 — 시트 전송에 실패했습니다');
     });
@@ -4571,7 +4584,7 @@ a.telbtn .ic{width:13px;height:13px}
     $('#settingsOv').classList.remove('hidden');
   }
   function saveSettings() {
-    DB.settings.worker = $('#setWorker').value.trim() || '생산과장';
+    DB.settings.worker = $('#setWorker').value.trim() || DEFAULT_WORKER;
     DB.settings.syncUrl = $('#setSyncUrl').value.trim();
     DB.settings.folderId = $('#setFolder').value.trim();
     persist(); updateBadges(); updateAppInfo(); renderQueue();
