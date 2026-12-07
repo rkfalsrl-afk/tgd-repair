@@ -4308,7 +4308,7 @@ a.telbtn .ic{width:13px;height:13px}
     if (DEMO) {
       var box = $('#demoNote');
       box.classList.remove('hidden');
-      box.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> <b>미리보기 모드</b> — 샘플 기록이 들어 있습니다.<br>PIN <b>' + DEMO_PIN + '</b> 를 넣고 로그인하거나, 아래 <b>체험용으로 바로 열기</b>를 누르세요.' +
+      box.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg> <b>미리보기 모드</b> — 실제 수리이력 3건이 들어 있습니다.<br>PIN <b>' + DEMO_PIN + '</b> 를 넣고 로그인하거나, 아래 <b>체험용으로 바로 열기</b>를 누르세요.' +
         '<div style="margin-top:8px"><button type="button" class="btn btn-sm btn-soft" id="btnDemoOpen" style="width:100%">체험용으로 바로 열기</button></div>';
       $('#btnDemoOpen').addEventListener('click', function () {
         $('#pinInput').value = DEMO_PIN; doLogin(true);
