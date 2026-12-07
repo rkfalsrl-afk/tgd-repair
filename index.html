@@ -1228,7 +1228,7 @@ a.telbtn .ic{width:13px;height:13px}
           <div class="field"><label for="histMonth">정산 기준 월</label><input id="histMonth" type="month"></div>
           <div class="field"><label>내보내기</label>
             <button type="button" class="btn btn-sm btn-ok" id="btnHistXls">
-              <svg class="ic ic-sm"><use href="#i-chart"/></svg>전체 목록 엑셀(.xls)</button></div>
+              <svg class="ic ic-sm"><use href="#i-chart"/></svg>전체 목록 엑셀(.xlsx)</button></div>
         </div>
         <div class="filters" id="histSettleFilters"></div>
       </div>
@@ -1334,6 +1334,13 @@ a.telbtn .ic{width:13px;height:13px}
 </nav>
 
 <!-- ============================ 상세 보기 ============================ -->
+<style>
+/* 상세 하단 버튼 2x2 — 1줄: 이 내용으로 작성 | 보고서 미리보기, 2줄: 보고서 인쇄 | 엑셀 보고서 */
+#detailOv .sheet-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#detailOv .sheet-f .btn{width:100%;min-width:0;min-height:44px;padding:0 8px;font-size:13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+#detailOv .sheet-f .btn .ic{flex:0 0 auto}
+</style>
 <div class="ov hidden" id="detailOv">
   <div class="sheet">
     <div class="sheet-h">
@@ -1344,9 +1351,10 @@ a.telbtn .ic{width:13px;height:13px}
     </div>
     <div class="sheet-b" id="detailBody"></div>
     <div class="sheet-f">
-      <button class="btn btn-soft" id="detailCopy"><svg class="ic"><use href="#i-copy"/></svg>이 내용으로 새로 작성</button>
-      <button class="btn btn-soft" id="detailPrint"><svg class="ic"><use href="#i-printer"/></svg>보고서 인쇄</button>
-      <button class="btn btn-ok" id="detailExcel"><svg class="ic"><use href="#i-chart"/></svg>엑셀 보고서</button>
+      <button class="btn btn-soft" id="detailCopy"><svg class="ic ic-sm"><use href="#i-copy"/></svg>이 내용으로 작성</button>
+      <button class="btn btn-soft" id="detailPreview"><svg class="ic ic-sm"><use href="#i-doc"/></svg>보고서 미리보기</button>
+      <button class="btn btn-soft" id="detailPrint"><svg class="ic ic-sm"><use href="#i-printer"/></svg>보고서 인쇄</button>
+      <button class="btn btn-ok" id="detailExcel"><svg class="ic ic-sm"><use href="#i-chart"/></svg>엑셀 보고서</button>
     </div>
   </div>
 </div>
@@ -1542,6 +1550,67 @@ a.telbtn .ic{width:13px;height:13px}
   </div>
 </div>
 
+<!-- ============================ 작업자 관리 (추가·수정·삭제) ============================ -->
+<div class="ov hidden" id="workerOv">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h3><svg class="ic"><use href="#i-user"/></svg>작업자 관리</h3>
+      <button class="x" data-close="workerOv" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <div class="qlist" id="workerList"></div>
+      <div class="block">
+        <h4 id="workerEditLabel">작업자 추가</h4>
+        <div class="inline-add">
+          <input type="text" id="wkName" maxlength="20" autocomplete="off" placeholder="예) 김반장, 자체, 외주기사" aria-label="작업자 이름">
+          <button type="button" class="btn btn-primary btn-sm" id="btnWorkerSave">
+            <svg class="ic ic-sm"><use href="#i-save"/></svg>저장</button>
+          <button type="button" class="btn btn-sm hidden" id="btnWorkerCancel">취소</button>
+        </div>
+        <p class="hint" id="workerHint">작성 화면의 작업자 버튼과 같은 목록입니다.</p>
+      </div>
+    </div>
+    <div class="sheet-f">
+      <button class="btn btn-primary" data-close="workerOv">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 엑셀 미리보기 ============================ -->
+<div class="ov hidden" id="xlsxOv">
+  <div class="sheet xl">
+    <div class="sheet-h">
+      <h3><svg class="ic"><use href="#i-chart"/></svg><span id="xpTitle">엑셀 미리보기</span></h3>
+      <button class="x" data-close="xlsxOv" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <div class="xp-sum" id="xpSum"></div>
+      <div class="xp-wrap" id="xpBody"></div>
+      <p class="hint" id="xpHint" style="margin-top:9px">내려받은 .xlsx 파일은 휴대폰 엑셀·구글 시트·PC 엑셀에서 그대로 열립니다.</p>
+    </div>
+    <div class="sheet-f">
+      <button class="btn btn-primary" id="xpDownload"><svg class="ic ic-sm"><use href="#i-download"/></svg>.xlsx 내려받기</button>
+      <button class="btn" data-close="xlsxOv">닫기</button>
+    </div>
+  </div>
+</div>
+<style>
+#xlsxOv .sheet.xl{max-width:940px}
+#xlsxOv .xp-sum{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+#xlsxOv .xp-sum .kv{border:1px solid #E3E9F2;border-radius:10px;padding:6px 9px;font-size:11.5px;color:#3B4A5E;background:#F8FAFD}
+#xlsxOv .xp-sum .kv b{color:#162238;font-weight:800}
+#xlsxOv .xp-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid #E3E9F2;border-radius:10px}
+#xlsxOv .xp-tbl{border-collapse:collapse;width:100%;font-size:11px;table-layout:fixed}
+#xlsxOv .xp-tbl th{background:#EEF3FA;color:#162238;font-weight:800;padding:6px 7px;border:1px solid #DDE5F0;text-align:left}
+#xlsxOv .xp-tbl td{padding:6px 7px;border:1px solid #E7ECF4;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere;color:#2C3A4D}
+#xlsxOv .xp-tbl td.n,#xlsxOv .xp-tbl th.n{text-align:right;white-space:nowrap}
+#xlsxOv .xp-tbl td.c,#xlsxOv .xp-tbl th.c{text-align:center;white-space:nowrap}
+#xlsxOv .xp-tbl tr.sec td{background:#162238;color:#fff;font-weight:800}
+#xlsxOv .xp-tbl tr.sum td{background:#F3F7FC;font-weight:800}
+#xlsxOv .xp-tbl td.k{background:#F7FAFE;color:#3B4A5E;font-weight:700;width:104px}
+#xlsxOv .xp-tbl.xp-wide{min-width:770px}
+</style>
+
 <!-- ============================ 보고서 미리보기 / 인쇄 ============================ -->
 <div class="rpov hidden" id="reportOv">
   <div class="rp-toolbar">
@@ -1567,7 +1636,7 @@ a.telbtn .ic{width:13px;height:13px}
    - 11개 설비·구역 탭 → 누르면 그 설비 수리내역 / 미완료 고장 모아보기
    - 진행 상태(접수·수리중·완료), 고장 전/수리 후 사진, 업체·교체부품·비용
    - 정기점검·소모품 교체 주기(D-day) + 예비 부품 재고(수량 −/+)·설비 상시 메모
-   - 월말 정산: 월별/설비별 요약, 전체 목록 엑셀(.xls), 정산 대기 필터
+   - 월말 정산: 월별/설비별 요약, 전체 목록 엑셀(.xlsx), 정산 대기 필터
    - 단골 업체 연락처(버튼 선택 + tel: 전화), 원인 분류·자체/외주, 긴급도
    - 30일 내 재발 경고, 미완료 사유·예정일(D-day), 추적 관찰, 부품 보증기간
    - 예전 수리 복사 작성, 작업자 버튼, 무상 A/S 만료 배지
@@ -2163,7 +2232,8 @@ a.telbtn .ic{width:13px;height:13px}
         return '<button type="button" class="pick' + (form.worker === w ? ' on' : '') +
           '" data-pick="worker" data-val="' + esc(w) + '">' + esc(w) + '</button>';
       }).join('');
-    })() + '<button type="button" class="pick add" data-workeradd="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg>작업자 추가</button>';
+    })() + '<button type="button" class="pick add" data-workeradd="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg>작업자 추가</button>' +
+      '<button type="button" class="pick" data-workeradmin="1"><svg class="ic ic-sm"><use href="#i-edit"/></svg>작업자 관리</button>';
     $('#vendorPicks').innerHTML = (DB.vendors || []).map(function (v) {
       return '<button type="button" class="pick' + (form.vendor === v.name ? ' on' : '') +
         '" data-pick="vendor" data-val="' + esc(v.name) + '">' + esc(v.name) + '</button>';
@@ -3612,16 +3682,121 @@ a.telbtn .ic{width:13px;height:13px}
     persist(); renderVendorsTab(); renderVendors(); renderPicks();
     toast('업체를 지웠습니다 — ' + v.name);
   }
-  function addWorker() {
-    var name = window.prompt('작업자 이름을 넣으세요\n(예: 김반장, 자체, 데이몬)');
-    name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
-    if (!name) return;
-    DB.workers = DB.workers || [];
-    if (DB.workers.indexOf(name) < 0) { DB.workers.push(name); persist(); }
-    form.worker = name;
-    renderPicks();
-    toast('작업자를 추가했습니다: ' + name);
+  /* ------------------------------------------------------------ 작업자 관리 (추가·수정·삭제) */
+  var workerEditName = null, workerDelAsk = null, workerModalBound = false;
+  function openWorkers(focusAdd) {
+    workerEditName = null; workerDelAsk = null;
+    var inp = $('#wkName'); if (inp) inp.value = '';
+    renderWorkerList();
+    $('#workerOv').classList.remove('hidden');
+    bindWorkerModal();
+    if (focusAdd) setTimeout(function () { var el = $('#wkName'); if (el) el.focus(); }, 120);
   }
+  /* 입력칸 Enter·저장·취소는 모달을 처음 열 때 한 번만 건다 */
+  function bindWorkerModal() {
+    if (workerModalBound) return;
+    workerModalBound = true;
+    $('#btnWorkerSave').addEventListener('click', saveWorkerName);
+    $('#btnWorkerCancel').addEventListener('click', function () {
+      workerEditName = null;
+      var el = $('#wkName'); if (el) el.value = '';
+      renderWorkerList();
+    });
+    $('#wkName').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveWorkerName(); }
+    });
+  }
+  function workerUseCount(name) {
+    return (DB.records || []).filter(function (r) { return r && r.worker === name; }).length;
+  }
+  function renderWorkerList() {
+    var box = $('#workerList'); if (!box) return;
+    var ws = DB.workers || [];
+    box.innerHTML = ws.length ? ws.map(function (w) {
+      if (workerDelAsk === w) {
+        return '<div class="qrow">' +
+          '<span class="g"><b>' + esc(w) + '</b> 작업자를 목록에서 지울까요?<br>' +
+            '<span class="t">지난 수리 기록에 적힌 이름은 그대로 남습니다.</span></span>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-wkdelyes="' + esc(w) + '">' +
+            '<svg class="ic"><use href="#i-trash"/></svg>지우기</button>' +
+          '<button type="button" class="btn btn-sm" data-wkdelno="1">취소</button></div>';
+      }
+      var n = workerUseCount(w);
+      return '<div class="qrow">' +
+        '<span class="g"><b>' + esc(w) + '</b>' +
+          (form && form.worker === w ? ' <span class="badge ok">작성 중</span>' : '') +
+          '<br><span class="t">' + (n ? '수리 기록 ' + n + '건' : '기록 없음') + '</span></span>' +
+        '<button type="button" class="btn btn-sm btn-soft" data-wkedit="' + esc(w) + '">' +
+          '<svg class="ic"><use href="#i-edit"/></svg>수정</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-wkdel="' + esc(w) + '">' +
+          '<svg class="ic"><use href="#i-trash"/></svg>삭제</button></div>';
+    }).join('') : '<div class="qrow"><span class="badge local">없음</span>' +
+      '<span class="g">등록된 작업자가 없습니다 — 아래에서 추가하세요.</span></div>';
+    var lab = $('#workerEditLabel');
+    if (lab) lab.textContent = workerEditName ? '작업자 이름 수정' : '작업자 추가';
+    var cancel = $('#btnWorkerCancel');
+    if (cancel) cancel.classList.toggle('hidden', !workerEditName);
+    var hint = $('#workerHint');
+    if (hint) hint.textContent = ws.length
+      ? '작성 화면의 작업자 버튼과 같은 목록입니다. 이름을 고치거나 지워도 지난 수리 기록에 적힌 이름은 그대로 남습니다.'
+      : '작업자를 추가하면 작성 화면에 버튼으로 나옵니다. 지운 이름은 지난 기록에 그대로 남습니다.';
+  }
+  function cleanWorkerName(v) {
+    return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  }
+  function saveWorkerName() {
+    var el = $('#wkName');
+    var name = cleanWorkerName(el && el.value);
+    if (!name) { toast('작업자 이름을 넣어 주세요'); if (el) el.focus(); return; }
+    DB.workers = DB.workers || [];
+    if (workerEditName) {                       /* 수정 — 지난 기록의 이름은 건드리지 않는다 */
+      var old = workerEditName;
+      if (old === name) { toast('이름이 같습니다'); if (el) el.focus(); return; }
+      var dup = DB.workers.filter(function (w) {
+        return w !== old && w.toLowerCase() === name.toLowerCase();
+      });
+      if (dup.length) { toast('이미 있는 작업자입니다 — ' + dup[0]); if (el) el.focus(); return; }
+      DB.workers = DB.workers.map(function (w) { return w === old ? name : w; });
+      if (form && form.worker === old) form.worker = name;
+      if (DB.settings && DB.settings.worker === old) DB.settings.worker = name;
+      workerEditName = null;
+      persist();
+      if (el) el.value = '';
+      renderWorkerList(); renderPicks();
+      if (typeof renderWorkerAdmin === 'function') renderWorkerAdmin();
+      toast('작업자 이름을 고쳤습니다 — ' + old + ' → ' + name + ' (지난 기록은 그대로)');
+      return;
+    }
+    var have = DB.workers.filter(function (w) { return w.toLowerCase() === name.toLowerCase(); })[0];
+    if (have) { name = have; } else { DB.workers.push(name); persist(); }
+    if (form) form.worker = name;               /* 새로 넣은 작업자를 바로 선택 */
+    if (DB.settings) DB.settings.worker = name;
+    if (el) el.value = '';
+    renderWorkerList(); renderPicks();
+    if (typeof renderWorkerAdmin === 'function') renderWorkerAdmin();
+    toast((have ? '이미 있는 작업자를 골랐습니다 — ' : '작업자를 추가했습니다 — ') + name);
+  }
+  function editWorkerName(name) {
+    workerEditName = name; workerDelAsk = null;
+    renderWorkerList();
+    var el = $('#wkName'); if (!el) return;
+    el.value = name; el.focus();
+    try { el.setSelectionRange(name.length, name.length); } catch (e) {}
+  }
+  function deleteWorkerName(name) {
+    DB.workers = (DB.workers || []).filter(function (w) { return w !== name; });
+    if (workerDelAsk === name) workerDelAsk = null;
+    if (workerEditName === name) {
+      workerEditName = null;
+      var el = $('#wkName'); if (el) el.value = '';
+    }
+    if (form && form.worker === name) form.worker = '';   /* 고른 작업자를 지우면 선택만 비운다 */
+    if (DB.settings && DB.settings.worker === name) DB.settings.worker = DB.workers[0] || '';
+    persist(); renderWorkerList(); renderPicks();
+    if (typeof renderWorkerAdmin === 'function') renderWorkerAdmin();
+    toast(name + ' 작업자를 목록에서 지웠습니다 — 지난 기록은 그대로');
+  }
+
   function removeVendor(id) {
     var v = (DB.vendors || []).filter(function (x) { return x.id === id; })[0];
     if (!v) return;
@@ -3888,225 +4063,365 @@ a.telbtn .ic{width:13px;height:13px}
     window.print();
   }
 
-  /* ------------------------------------------------------------ 엑셀(.xls) 내려받기 */
-  function xlsEsc(s) { return esc(String(s == null ? '' : s)).replace(/\n/g, '<br>'); }
+  /* ------------------------------------------------------------ 진짜 .xlsx 내려받기
+     외부 라이브러리·인터넷 없이 zip(무압축) + 최소 OOXML 로 만든다.
+     안드로이드 폰 엑셀 · 구글 시트 · PC 엑셀에서 모두 열린다(옛 .xls HTML 저장 방식 대체). */
+  var XS_NAVY = '1F3864';   /* 보고서 머리·구간 막대 색 */
+  /* 셀 스타일 번호 — styles.xml 의 cellXfs 순서와 같다 */
+  var XS = { norm: 0, th: 1, sec: 2, txt: 3, num: 4, ctr: 5, lab: 6, ttl: 7, sub: 8, dark: 9, bold: 10, note: 11 };
 
-  function buildXls(r) {
-    var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
-    var photos = r.photos || [];
-    var B = 'border:.5pt solid #9DA7B5;';
-    var th = 'background:#DCE6F2;color:#1F3864;font-weight:bold;font-size:9pt;text-align:center;';
-    var hd = 'background:#1F3864;color:#FFFFFF;font-weight:bold;font-size:10.5pt;';
-    var sec = function (t) {
-      return '<tr><td colspan="12" style="' + hd + 'height:24px;">&nbsp;' + xlsEsc(t) + '</td></tr>';
-    };
-    var W = 61;   /* 열 폭(px) — 12열 = 732px */
-    var cols = '';
-    for (var i = 0; i < 12; i++) cols += '<col width="' + W + '">';
-
-    var html = '';
-    /* 머리 : 로고 마크 | 제목 | 결재란 */
-    html += '<tr height="34">' +
-      '<td colspan="2" rowspan="2" style="border:none;text-align:center;vertical-align:middle;">' +
-        '<div style="font-size:20pt;font-weight:bold;color:#1F3864;letter-spacing:2pt;line-height:1.1;">太極堂</div>' +
-        '<div style="font-size:6.5pt;color:#C55A11;letter-spacing:1.2pt;line-height:1.3;">TAEGEUKDANG</div>' +
-      '</td>' +
-      '<td colspan="7" rowspan="2" style="border:none;text-align:center;font-size:20pt;font-weight:bold;color:#1F3864;">설비 수리보고서</td>' +
-      '<td rowspan="2" style="' + B + 'background:#DCE6F2;text-align:center;font-size:8pt;font-weight:bold;color:#1F3864;">결<br>재</td>' +
-      '<td style="' + B + th + 'height:24px;">작성</td>' +
-      '<td style="' + B + th + '">승인</td></tr>' +
-      '<tr height="28"><td style="' + B + '">&nbsp;</td><td style="' + B + '">&nbsp;</td></tr>';
-
-    html += '<tr height="6"><td colspan="12" style="border:none;border-bottom:1.5pt solid #C55A11;font-size:1pt;">&nbsp;</td></tr>';
-    html += '<tr><td colspan="12" style="border:none;height:22px;text-align:center;font-size:9pt;color:#555F6D;">' +
-      xlsEsc('태극당 광주공장 · 생산본부 · 설비 수리보고서   |   기록번호: ' + r.id) + '</td></tr>';
-    html += '<tr height="8"><td colspan="12" style="border:none;"></td></tr>';
-
-    /* 개요 표 */
-    html += '<tr height="24"><td colspan="2" style="' + B + th + '">설비명</td><td colspan="4" style="' + B + '"><b>' + xlsEsc(r.equip) + '</b></td>' +
-      '<td colspan="2" style="' + B + th + '">수리 일자</td><td colspan="4" style="' + B + '">' + xlsEsc(dstr(r.date)) + '</td></tr>';
-    html += '<tr height="24"><td colspan="2" style="' + B + th + '">작성</td><td colspan="4" style="' + B + '">' + xlsEsc('태극당 광주공장 생산본부' + (r.worker ? ' · ' + r.worker : '')) + '</td>' +
-      '<td colspan="2" style="' + B + th + '">진행 상태</td><td colspan="4" style="' + B + '">' + xlsEsc(statusOf(r) + (r.priority === '긴급' ? ' · 긴급' : r.priority === '경미' ? ' · 경미' : '')) + '</td></tr>';
-    html += '<tr height="24"><td colspan="2" style="' + B + th + '">수리 업체</td><td colspan="4" style="' + B + '">' + xlsEsc(r.vendor || '-') + '</td>' +
-      '<td colspan="2" style="' + B + th + '">비용</td><td colspan="4" style="' + B + '">' + xlsEsc(won(r.cost) + (r.costMemo ? ' (' + r.costMemo + ')' : '')) + '</td></tr>';
-    html += '<tr height="24"><td colspan="2" style="' + B + th + '">원인 분류</td><td colspan="4" style="' + B + '">' +
-      xlsEsc((r.cause || '-') + ' / ' + (r.repairType || '-')) + '</td>' +
-      '<td colspan="2" style="' + B + th + '">정산</td><td colspan="4" style="' + B + '">' + xlsEsc(r.settle || '해당없음') + '</td></tr>';
-    html += '<tr><td colspan="2" style="' + B + th + '">수리 요약</td><td colspan="10" style="' + B + 'vertical-align:top;">' + xlsEsc(summarize(r)) + '</td></tr>';
-    html += '<tr height="8"><td colspan="12" style="border:none;"></td></tr>';
-
-    /* 1 */
-    html += sec('1.  발생 현상');
-    html += '<tr><td colspan="12" style="' + B + 'vertical-align:top;">' + xlsEsc(((r.symptoms || []).join(' · ') || '증상 미기재') + (r.symptomMemo ? '\n' + r.symptomMemo : '')) + '</td></tr>';
-    html += '<tr height="8"><td colspan="12" style="border:none;"></td></tr>';
-
-    /* 2 */
-    html += sec('2.  점검 및 조치 이력');
-    html += '<tr height="22"><td colspan="3" style="' + B + 'background:#2E4E7E;color:#fff;font-weight:bold;text-align:center;">구분</td><td colspan="9" style="' + B + 'background:#2E4E7E;color:#fff;font-weight:bold;text-align:center;">내용</td></tr>';
-    html += '<tr><td colspan="3" style="' + B + th + '">조치 내역</td><td colspan="9" style="' + B + 'vertical-align:top;">' + xlsEsc(((r.actions || []).join(' · ') || '-') + (r.actionMemo ? '\n' + r.actionMemo : '')) + '</td></tr>';
-    html += '<tr><td colspan="3" style="' + B + th + '">사용 부품</td><td colspan="9" style="' + B + 'vertical-align:top;">' +
-      (parts.length ? parts.map(function (p) { return xlsEsc((p.name || '-') + (p.spec ? ' / ' + p.spec : '') + (p.qty ? ' / ' + p.qty + '개' : '')); }).join('<br>') : '-') + '</td></tr>';
-    html += '<tr><td colspan="3" style="' + B + th + '">교체 부품</td><td colspan="9" style="' + B + 'vertical-align:top;">' + xlsEsc(r.replaced || '-') + '</td></tr>';
-    html += '<tr><td colspan="3" style="' + B + th + '">비고</td><td colspan="9" style="' + B + 'vertical-align:top;">' +
-      xlsEsc((r.note || '-') + (r.costMemo ? '\n비용 메모: ' + r.costMemo : '')) + '</td></tr>';
-    html += '<tr height="8"><td colspan="12" style="border:none;"></td></tr>';
-
-    /* 3 */
-    html += sec('3.  사진 및 부위 설명  (고장 전 / 수리 후)');
-    if (photos.length) {
-      html += '<tr height="20"><td colspan="6" style="' + B + 'background:#FDF0E3;color:#9A4A10;font-weight:bold;text-align:center;">고장 전 사진</td>' +
-        '<td colspan="6" style="' + B + 'background:#EAF8F1;color:#0B6B4D;font-weight:bold;text-align:center;">수리 후 사진</td></tr>';
-      var before = photos.filter(function (p) { return p.role !== 'after'; });
-      var after = photos.filter(function (p) { return p.role === 'after'; });
-      var rows = Math.max(1, Math.min(3, Math.max(Math.ceil(before.length / 2), Math.ceil(after.length / 2))));
-      for (var k = 0; k < rows; k++) {
-        var b1 = before[k * 2], b2 = before[k * 2 + 1], a1 = after[k * 2], a2 = after[k * 2 + 1];
-        html += '<tr>' +
-          '<td colspan="3" style="' + B + 'height:86px;vertical-align:middle;text-align:center;background:#F2F5F9;color:#8B95A3;font-size:8pt;">' +
-            (b1 ? '[사진 ' + (k * 2 + 1) + '] ' + xlsEsc(b1.name || '') : '') + '</td>' +
-          '<td colspan="3" style="' + B + 'height:86px;vertical-align:middle;text-align:center;background:#F2F5F9;color:#8B95A3;font-size:8pt;">' +
-            (b2 ? '[사진 ' + (k * 2 + 2) + '] ' + xlsEsc(b2.name || '') : '') + '</td>' +
-          '<td colspan="3" style="' + B + 'height:86px;vertical-align:middle;text-align:center;background:#F2F5F9;color:#8B95A3;font-size:8pt;">' +
-            (a1 ? '[사진 ' + (k * 2 + 1) + '] ' + xlsEsc(a1.name || '') : '') + '</td>' +
-          '<td colspan="3" style="' + B + 'height:86px;vertical-align:middle;text-align:center;background:#F2F5F9;color:#8B95A3;font-size:8pt;">' +
-            (a2 ? '[사진 ' + (k * 2 + 2) + '] ' + xlsEsc(a2.name || '') : '') + '</td>' +
-        '</tr>';
-      }
-      html += '<tr><td colspan="12" style="border:none;font-size:7.5pt;color:#7A818C;padding-top:4px;">※ 사진 이미지는 인쇄(PDF) 보고서에 들어갑니다. 엑셀에는 파일 자리와 이름만 표시됩니다.</td></tr>';
-    } else {
-      html += '<tr><td colspan="12" style="' + B + 'height:60px;text-align:center;color:#8B95A3;">첨부된 사진이 없습니다</td></tr>';
-    }
-    html += '<tr height="8"><td colspan="12" style="border:none;"></td></tr>';
-
-    /* 4 */
-    html += sec('4.  최종 원인 및 조치');
-    html += '<tr><td colspan="2" style="' + B + th + '">원인</td><td colspan="10" style="' + B + 'vertical-align:top;">' +
-      xlsEsc((r.cause ? '[' + r.cause + '] ' : '') + ((r.symptoms || []).join(' · ') || '증상 미기재') +
-        (r.symptomMemo ? ' — ' + r.symptomMemo : '')) + '</td></tr>';
-    html += '<tr><td colspan="2" style="' + B + th + '">조치</td><td colspan="10" style="' + B + 'vertical-align:top;background:#FDF0E3;">' +
-      xlsEsc(((r.actions || []).join(' · ') || '-') + (r.actionMemo ? ' — ' + r.actionMemo : '') +
-        (parts.length ? '  교체·사용 부품: ' + parts.map(function (p) { return (p.name || '') + (p.spec ? '(' + p.spec + ')' : ''); }).join(', ') : '') +
-        (r.result ? '  [결과: ' + r.result + ']' : '')) + '</td></tr>';
-    html += '<tr height="8"><td colspan="12" style="border:none;"></td></tr>';
-
-    /* 5 */
-    html += sec('5.  재발 방지 점검 포인트');
-    preventList(r).forEach(function (t, i) {
-      html += '<tr><td colspan="2" style="' + B + th + '">점검 ' + (i + 1) + '</td><td colspan="10" style="' + B + '">' + xlsEsc(t) + '</td></tr>';
-    });
-    html += '<tr height="14"><td colspan="12" style="border-top:1pt solid #CFD6DF;font-size:7.5pt;color:#7A818C;padding-top:4px;">' +
-      xlsEsc('※ 본 보고서는 ' + dstr(r.date) + ' 수리 내역과 현장 사진을 정리한 것입니다. 작성·승인 칸은 출력 후 수기로 서명합니다.') +
-      '</td></tr>';
-
-    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
-      '<head><meta charset="utf-8">' +
-      '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>' +
-      '<x:Name>수리보고서</x:Name><x:WorksheetOptions>' +
-      '<x:PageSetup><x:Layout x:Orientation="Portrait" x:CenterHorizontal="1"/>' +
-      '<x:PageMargins x:Left="0.79" x:Right="0.47" x:Top="0.47" x:Bottom="0.39"/>' +   /* 0.79in = 20mm 펀치 여백 */
-      '</x:PageSetup><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>1</x:FitHeight>' +
-      '<x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print>' +
-      '</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
-      '<style>td{font-family:"맑은 고딕",Malgun Gothic,sans-serif;font-size:9pt;mso-number-format:"\\@";vertical-align:middle;padding:3px 5px;}</style>' +
-      '</head><body>' +
-      '<table border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed;width:732px;">' +
-      cols + html + '</table></body></html>';
+  function xmlEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c];
+      })
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ' ');
   }
-
-  function downloadXls(r) {
-    var html = buildXls(r);
-    var blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  var _crcTable = null;
+  function crc32(u8) {
+    if (!_crcTable) {
+      _crcTable = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        _crcTable[n] = c >>> 0;
+      }
+    }
+    var x = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) x = _crcTable[(x ^ u8[i]) & 0xFF] ^ (x >>> 8);
+    return (x ^ 0xFFFFFFFF) >>> 0;
+  }
+  /* zip(무압축 저장) — xlsx 는 zip 꾸러미다 */
+  function zipStore(files) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var name = enc.encode(f.name);
+      var data = (f.data instanceof Uint8Array) ? f.data : enc.encode(String(f.data));
+      var crc = crc32(data);
+      var lh = new Uint8Array(30 + name.length);
+      var lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true); lv.setUint16(10, 0, true); lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+      lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, data);
+      var ch = new Uint8Array(46 + name.length);
+      var cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+      ch.set(name, 46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function (s, c) { return s + c.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+    var total = parts.concat(central, [eocd]);
+    var size = total.reduce(function (s, p) { return s + p.length; }, 0);
+    var out = new Uint8Array(size), at = 0;
+    total.forEach(function (p) { out.set(p, at); at += p.length; });
+    return out;
+  }
+  function xlsxCol(i) {
+    var s = '', n = i;
+    while (n > 0) { var r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+    return s;
+  }
+  /* 1부터 세는 put(row, col, 값, 스타일, 가로병합칸수) — 병합 칸에도 같은 테두리를 채운다 */
+  function XSheet(name, widths, freeze) {
+    var self = this;
+    this.name = name; this.widths = widths || []; this.ncols = (widths || []).length || 12;
+    this.rows = []; this.merges = []; this.heights = {}; this.freeze = freeze || 0;
+    this.row = function (h) {
+      self.rows.push([]);
+      var r = self.rows.length;
+      if (h) self.heights[r] = h;
+      return r;
+    };
+    this.put = function (r, c, v, s, span) {
+      span = span || 1;
+      while (self.rows.length < r) self.rows.push([]);
+      var arr = self.rows[r - 1];
+      for (var i = 0; i < span; i++) arr[c - 1 + i] = { v: (i ? '' : (v == null ? '' : v)), s: (s == null ? 0 : s) };
+      if (span > 1) self.merges.push(xlsxCol(c) + r + ':' + xlsxCol(c + span - 1) + r);
+    };
+  }
+  function xlsxSheetXml(sheet) {
+    var n = sheet.ncols || 12;
+    var cols = (sheet.widths || []).length ? '<cols>' + sheet.widths.map(function (w, i) {
+      return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+    }).join('') + '</cols>' : '';
+    var rows = (sheet.rows || []).map(function (cells, ri) {
+      var rn = ri + 1, cs = '';
+      for (var ci = 0; ci < n; ci++) {
+        var c = (cells || [])[ci];
+        if (c == null) continue;
+        var ref = xlsxCol(ci + 1) + rn, st = (c.s == null ? 0 : c.s);
+        var v = c.v;
+        if (v === '' || v == null) { cs += '<c r="' + ref + '" s="' + st + '"/>'; continue; }
+        if (typeof v === 'number' && isFinite(v)) {
+          cs += '<c r="' + ref + '" s="' + st + '"><v>' + v + '</v></c>';
+        } else {
+          cs += '<c r="' + ref + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
+        }
+      }
+      var h = sheet.heights[rn] ? ' ht="' + sheet.heights[rn] + '" customHeight="1"' : '';
+      return '<row r="' + rn + '"' + h + '>' + cs + '</row>';
+    }).join('');
+    var merges = (sheet.merges || []).length
+      ? '<mergeCells count="' + sheet.merges.length + '">' +
+        sheet.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>' : '';
+    var pane = sheet.freeze
+      ? '<pane ySplit="' + sheet.freeze + '" topLeftCell="A' + (sheet.freeze + 1) +
+        '" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>'
+      : '';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<sheetViews><sheetView workbookViewId="0">' + pane + '</sheetView></sheetViews>'
+      + '<sheetFormatPr defaultRowHeight="16"/>' + cols + '<sheetData>' + rows + '</sheetData>' + merges
+      + '<pageMargins left="0.39" right="0.39" top="0.47" bottom="0.39" header="0.2" footer="0.2"/>'
+      + '</worksheet>';
+  }
+  function xlsxStylesXml() {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      + '<fonts count="6">'
+      + '<font><sz val="10"/><name val="맑은 고딕"/></font>'
+      + '<font><b/><sz val="10"/><name val="맑은 고딕"/></font>'
+      + '<font><b/><sz val="14"/><name val="맑은 고딕"/></font>'
+      + '<font><sz val="9"/><name val="맑은 고딕"/></font>'
+      + '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font>'
+      + '<font><sz val="8"/><color rgb="FF7A818C"/><name val="맑은 고딕"/></font>'
+      + '</fonts>'
+      + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+      + '<fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F2"/><bgColor indexed="64"/></patternFill></fill>'
+      + '<fill><patternFill patternType="solid"><fgColor rgb="FF' + XS_NAVY + '"/><bgColor indexed="64"/></patternFill></fill></fills>'
+      + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'
+      + '<border><left style="thin"><color rgb="FF9DA7B5"/></left><right style="thin"><color rgb="FF9DA7B5"/></right>'
+      + '<top style="thin"><color rgb="FF9DA7B5"/></top><bottom style="thin"><color rgb="FF9DA7B5"/></bottom><diagonal/></border></borders>'
+      + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      + '<cellXfs count="12">'
+      + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
+      + '<xf numFmtId="4" fontId="3" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+      + '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+      + '<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+      + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  }
+  function xlsxBook(sheets) {
+    var list = (sheets || []).filter(function (s) { return s && s.name; });
+    var overrides = list.map(function (s, i) {
+      return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    }).join('');
+    var ct = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      + '<Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + overrides + '</Types>';
+    var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+      + '</Relationships>';
+    var wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+      + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+      + list.map(function (s, i) { return '<sheet name="' + xmlEsc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('')
+      + '</sheets></workbook>';
+    var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + list.map(function (s, i) {
+        return '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+      }).join('')
+      + '<Relationship Id="rId' + (list.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      + '</Relationships>';
+    var files = [
+      { name: '[Content_Types].xml', data: ct },
+      { name: '_rels/.rels', data: rootRels },
+      { name: 'xl/workbook.xml', data: wb },
+      { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+      { name: 'xl/styles.xml', data: xlsxStylesXml() }
+    ];
+    list.forEach(function (s, i) { files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', data: xlsxSheetXml(s) }); });
+    return zipStore(files);
+  }
+  function downloadXlsx(name, bytes) {
+    var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '설비수리보고서_' + r.date.replace(/-/g, '') + '_' + (r.equip || '').replace(/[\\/:*?"<>|\s]/g, '') + '.xls';
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    toast('엑셀 보고서(.xls)를 내려받았습니다');
+  }
+  /* 보고서 머리에 넣는 회사 줄 — 판매용은 설정한 회사명·부서명, 현장용은 태극당 광주공장 */
+  function xlsxBrandLine() {
+    if (typeof companyLine === 'function') return companyLine();
+    return '太極堂 TAEGEUKDANG · 태극당 광주공장 · 생산본부';
+  }
+  function safeFile(s) { return String(s == null ? '' : s).replace(/[\\/:*?"<>|\s]/g, ''); }
+  function reportFileName(r) {
+    return '설비수리보고서_' + String(r.date || '').replace(/-/g, '') + '_' + safeFile(r.equip) + '.xlsx';
+  }
+  function listFileName() {
+    return '설비수리목록_' + (hist.month ? hist.month.replace('-', '') : '전체') + '_' +
+      todayISO().replace(/-/g, '') + '.xlsx';
   }
 
-  /* ------------------------------------------------------------ 전체 목록 엑셀(월말 정산) */
-  function buildListXls(list, label) {
-    var B = 'border:.5pt solid #9DA7B5;';
-    var th = 'background:#DCE6F2;color:#1F3864;font-weight:bold;font-size:8.5pt;text-align:center;';
-    var COLS = [
-      { t: '날짜', w: 74 }, { t: '설비', w: 96 }, { t: '상태', w: 52 }, { t: '긴급도', w: 50 },
-      { t: '원인', w: 74 }, { t: '구분', w: 54 }, { t: '증상', w: 190 }, { t: '조치', w: 210 },
-      { t: '업체', w: 100 }, { t: '부품', w: 140 }, { t: '비용', w: 78 }, { t: '정산', w: 68 }, { t: '비고', w: 140 }
-    ];
-    var n = COLS.length, totalW = 0, cols = '';
-    COLS.forEach(function (c) { totalW += c.w; cols += '<col width="' + c.w + '">'; });
-    var body = 'vertical-align:top;font-size:8.5pt;';
-    var html = '';
-    html += '<tr height="32"><td colspan="4" style="border:none;vertical-align:middle;">' +
-        '<div style="font-size:17pt;font-weight:bold;color:#1F3864;letter-spacing:2pt;">太極堂</div>' +
-        '<div style="font-size:6.5pt;color:#C55A11;letter-spacing:1.2pt;">TAEGEUKDANG</div></td>' +
-      '<td colspan="' + (n - 4) + '" style="border:none;text-align:center;font-size:17pt;font-weight:bold;color:#1F3864;">설비 수리 목록</td></tr>';
-    html += '<tr height="5"><td colspan="' + n + '" style="border:none;border-bottom:1.5pt solid #C55A11;font-size:1pt;">&nbsp;</td></tr>';
-    html += '<tr><td colspan="' + n + '" style="border:none;height:20px;text-align:center;font-size:9pt;color:#555F6D;">' +
-      xlsEsc('태극당 광주공장 · 생산본부 · ' + label + ' · ' + list.length + '건 · 출력 ' + nowStamp()) + '</td></tr>';
-    html += '<tr height="22">' + COLS.map(function (c) { return '<td style="' + B + th + '">' + xlsEsc(c.t) + '</td>'; }).join('') + '</tr>';
+  /* ── 수리보고서 1장 (12열) ── */
+  function reportSheet(r) {
+    var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
+    var photos = r.photos || [];
+    var before = photos.filter(function (p) { return p.role !== 'after'; });
+    var after = photos.filter(function (p) { return p.role === 'after'; });
+    var W = [];
+    for (var i = 0; i < 12; i++) W.push(8.6);
+    var sh = new XSheet('수리보고서', W);
+    var put = sh.put;
 
+    put(1, 1, '설비 수리보고서', XS.ttl, 12); sh.heights[1] = 30;
+    put(2, 1, xlsxBrandLine(), XS.sub, 6);
+    put(2, 7, '기록번호', XS.th, 1); put(2, 8, r.id, XS.norm, 5); sh.heights[2] = 20;
+
+    put(3, 1, '설비명', XS.th, 2); put(3, 3, r.equip || '', XS.norm, 3);
+    put(3, 6, '수리 일자', XS.th, 2); put(3, 8, dstr(r.date), XS.norm, 5);
+    put(4, 1, '작성', XS.th, 2); put(4, 3, '생산본부' + (r.worker ? ' · ' + r.worker : ''), XS.norm, 3);
+    put(4, 6, '진행 상태', XS.th, 2);
+    put(4, 8, statusOf(r) + (r.priority === '긴급' ? ' · 긴급' : r.priority === '경미' ? ' · 경미' : ''), XS.norm, 5);
+    put(5, 1, '수리 업체', XS.th, 2); put(5, 3, r.vendor || '-', XS.norm, 3);
+    put(5, 6, '비용', XS.th, 2); put(5, 8, won(r.cost) + (r.costMemo ? ' (' + r.costMemo + ')' : ''), XS.norm, 5);
+    put(6, 1, '원인 분류', XS.th, 2); put(6, 3, (r.cause || '-') + ' / ' + (r.repairType || '-'), XS.norm, 3);
+    put(6, 6, '정산', XS.th, 2); put(6, 8, r.settle || '해당없음', XS.norm, 5);
+    put(7, 1, '수리 요약', XS.th, 2); put(7, 3, summarize(r), XS.txt, 10); sh.heights[7] = 30;
+
+    sh.row();
+    put(9, 1, '1.  발생 현상', XS.sec, 12); sh.heights[9] = 24;
+    put(10, 1, ((r.symptoms || []).join(' · ') || '증상 미기재') + (r.symptomMemo ? ' / ' + r.symptomMemo : ''), XS.txt, 12);
+    sh.heights[10] = 34;
+    sh.row();
+    put(12, 1, '2.  점검 및 조치 이력', XS.sec, 12); sh.heights[12] = 24;
+    put(13, 1, '구분', XS.dark, 3); put(13, 4, '내용', XS.dark, 9); sh.heights[13] = 22;
+    put(14, 1, '조치 내역', XS.th, 3);
+    put(14, 4, ((r.actions || []).join(' · ') || '-') + (r.actionMemo ? ' / ' + r.actionMemo : ''), XS.txt, 9);
+    sh.heights[14] = 32;
+    put(15, 1, '사용 부품', XS.th, 3);
+    put(15, 4, parts.length ? parts.map(function (p) {
+      return (p.name || '-') + (p.spec ? ' / ' + p.spec : '') + (p.qty ? ' / ' + p.qty + '개' : '');
+    }).join('  ·  ') : '-', XS.txt, 9);
+    put(16, 1, '교체 부품', XS.th, 3); put(16, 4, r.replaced || '-', XS.txt, 9);
+    put(17, 1, '비고', XS.th, 3);
+    put(17, 4, (r.note || '-') + (r.costMemo ? ' / 비용 메모: ' + r.costMemo : ''), XS.txt, 9);
+    sh.row();
+    put(19, 1, '3.  사진 및 부위 설명  (고장 전 / 수리 후)', XS.sec, 12); sh.heights[19] = 24;
+    put(20, 1, '고장 전 사진', XS.th, 6); put(20, 7, '수리 후 사진', XS.th, 6); sh.heights[20] = 20;
+    var rn = 21;
+    var k = Math.max(before.length, after.length);
+    for (var j = 0; j < k; j++) {
+      put(rn, 1, before[j] ? '[사진 ' + (j + 1) + '] ' + (before[j].name || '') : '', XS.ctr, 3);
+      put(rn, 4, '', XS.ctr, 3);
+      put(rn, 7, after[j] ? '[사진 ' + (j + 1) + '] ' + (after[j].name || '') : '', XS.ctr, 3);
+      put(rn, 10, '', XS.ctr, 3);
+      sh.heights[rn] = 24;
+      rn++;
+    }
+    if (!k) { put(rn, 1, '첨부된 사진이 없습니다', XS.ctr, 12); sh.heights[rn] = 26; rn++; }
+    put(rn, 1, '※ 사진 이미지는 인쇄(PDF) 보고서에 들어갑니다. 엑셀에는 사진 자리와 파일 이름만 표시됩니다.', XS.note, 12);
+    rn++;
+    sh.row();
+    put(rn, 1, '4.  최종 원인 및 조치', XS.sec, 12); sh.heights[rn] = 24; rn++;
+    put(rn, 1, '원인', XS.th, 2);
+    put(rn, 3, (r.cause ? '[' + r.cause + '] ' : '') + ((r.symptoms || []).join(' · ') || '증상 미기재') +
+      (r.symptomMemo ? ' — ' + r.symptomMemo : ''), XS.txt, 10); sh.heights[rn] = 30; rn++;
+    put(rn, 1, '조치', XS.th, 2);
+    put(rn, 3, ((r.actions || []).join(' · ') || '-') + (r.actionMemo ? ' — ' + r.actionMemo : '') +
+      (parts.length ? '  교체·사용 부품: ' + parts.map(function (p) { return (p.name || '') + (p.spec ? '(' + p.spec + ')' : ''); }).join(', ') : '') +
+      (r.result ? '  [결과: ' + r.result + ']' : ''), XS.txt, 10); sh.heights[rn] = 34; rn++;
+    sh.row();
+    put(rn, 1, '5.  재발 방지 점검 포인트', XS.sec, 12); sh.heights[rn] = 24; rn++;
+    preventList(r).forEach(function (t, i) {
+      put(rn, 1, '점검 ' + (i + 1), XS.th, 2); put(rn, 3, t, XS.txt, 10); rn++;
+    });
+    put(rn, 1, '※ 본 보고서는 ' + dstr(r.date) + ' 수리 내역과 현장 사진을 정리한 것입니다. 작성·승인 칸은 출력 후 수기로 서명합니다.', XS.note, 12);
+    return sh;
+  }
+
+  /* ── 수리 목록 1장 (13열, 월말 정산) ── */
+  function listSheet(list, label) {
+    var COLS = [
+      { t: '날짜', w: 12, s: XS.ctr }, { t: '설비', w: 14, s: XS.norm }, { t: '상태', w: 9, s: XS.ctr },
+      { t: '긴급도', w: 8, s: XS.ctr }, { t: '원인', w: 12, s: XS.ctr }, { t: '구분', w: 8, s: XS.ctr },
+      { t: '증상', w: 34, s: XS.txt }, { t: '조치', w: 38, s: XS.txt }, { t: '업체', w: 16, s: XS.norm },
+      { t: '부품', w: 22, s: XS.txt }, { t: '비용', w: 12, s: XS.num }, { t: '정산', w: 10, s: XS.ctr },
+      { t: '비고', w: 26, s: XS.txt }
+    ];
+    var n = COLS.length;
+    var sh = new XSheet('수리목록', COLS.map(function (c) { return c.w; }), 3);
+    var put = sh.put;
+    put(1, 1, xlsxBrandLine(), XS.sub, 4);
+    put(1, 5, '설비 수리 목록', XS.ttl, n - 4); sh.heights[1] = 30;
+    put(2, 1, label + ' · ' + list.length + '건 · 출력 ' + nowStamp(), XS.sub, n); sh.heights[2] = 18;
+    COLS.forEach(function (c, i) { put(3, i + 1, c.t, XS.th); });
+    sh.heights[3] = 24;
+    var rn = 4;
     list.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (r) {
       var parts = (r.parts || []).filter(function (p) { return p.name || p.spec; })
         .map(function (p) { return (p.name || '') + (p.spec ? '(' + p.spec + ')' : '') + (p.qty ? ' ' + p.qty : ''); }).join(', ');
-      var cells = [
-        dstr(r.date), r.equip || '', statusOf(r), (r.priority || '보통') + (r.priority === '긴급' ? ' 🔴' : ''),
+      var vals = [
+        dstr(r.date), r.equip || '', statusOf(r), (r.priority || '보통'),
         r.cause || '-', r.repairType || '-',
         (r.symptoms || []).join(' · ') + (r.symptomMemo ? ' — ' + r.symptomMemo : ''),
         (r.actions || []).join(' · ') + (r.actionMemo ? ' — ' + r.actionMemo : ''),
-        r.vendor || '-', parts || '-', String(Number(r.cost) || 0), r.settle || '해당없음',
-        (r.holdReason ? '⏳ ' + r.holdReason + (r.dueDate ? ' (' + dshort(r.dueDate) + ')' : '') + ' ' : '') +
-          (r.followUp ? '👀 추적 관찰 ' : '') + (r.note || '')
+        r.vendor || '-', parts || '-', Number(r.cost) || 0, r.settle || '해당없음',
+        (r.holdReason ? '[미완료] ' + r.holdReason + (r.dueDate ? ' (' + dshort(r.dueDate) + ')' : '') + ' ' : '') +
+          (r.followUp ? '[추적] ' : '') + (r.note || '')
       ];
-      html += '<tr>' + cells.map(function (v, i) {
-        var extra = i === 10 ? 'text-align:right;mso-number-format:"#,##0";' : body;
-        return '<td style="' + B + extra + '">' + xlsEsc(v) + '</td>';
-      }).join('') + '</tr>';
+      vals.forEach(function (v, i) { put(rn, i + 1, v, COLS[i].s); });
+      sh.heights[rn] = 30;
+      rn++;
     });
-
     var total = list.reduce(function (s, r) { return s + (Number(r.cost) || 0); }, 0);
     var selfN = list.filter(function (r) { return r.repairType !== '외주'; }).length;
     var outN = list.length - selfN;
     var waitN = list.filter(function (r) { return r.settle === '정산 대기'; }).length;
     var urgentN = list.filter(function (r) { return r.priority === '긴급'; }).length;
-    html += '<tr height="24"><td colspan="6" style="' + B + 'background:#1F3864;color:#fff;font-weight:bold;text-align:center;font-size:9.5pt;">합계</td>' +
-      '<td colspan="4" style="' + B + 'font-weight:bold;text-align:center;">' + xlsEsc(list.length + '건 · 자체 ' + selfN + ' · 외주 ' + outN + ' · 긴급 ' + urgentN) + '</td>' +
-      '<td style="' + B + 'text-align:right;font-weight:bold;mso-number-format:"#,##0";">' + total + '</td>' +
-      '<td colspan="2" style="' + B + 'text-align:center;font-weight:bold;">' + xlsEsc('정산 대기 ' + waitN + '건') + '</td></tr>';
-
-    /* 설비별 요약 */
-    html += '<tr height="8"><td colspan="' + n + '" style="border:none;"></td></tr>';
-    html += '<tr><td colspan="' + n + '" style="background:#1F3864;color:#FFFFFF;font-weight:bold;font-size:10pt;height:22px;">&nbsp;설비별 요약</td></tr>';
-    html += '<tr height="20"><td colspan="3" style="' + B + th + '">설비</td><td colspan="2" style="' + B + th + '">고장 횟수</td>' +
-      '<td colspan="3" style="' + B + th + '">총 수리비</td><td colspan="2" style="' + B + th + '">자체</td>' +
-      '<td colspan="2" style="' + B + th + '">외주</td><td style="' + B + th + '">외주 비중</td></tr>';
+    put(rn, 1, '합계', XS.sec, 6);
+    put(rn, 7, list.length + '건 · 자체 ' + selfN + ' · 외주 ' + outN + ' · 긴급 ' + urgentN, XS.bold, 4);
+    put(rn, 11, total, XS.num, 1);
+    put(rn, 12, '정산 대기 ' + waitN + '건', XS.bold, 2);
+    sh.heights[rn] = 24.5; rn++;
+    sh.row();
+    put(rn, 1, '설비별 요약', XS.sec, n); sh.heights[rn] = 24; rn++;
+    put(rn, 1, '설비', XS.th, 3); put(rn, 4, '고장 횟수', XS.th, 2); put(rn, 6, '총 수리비', XS.th, 3);
+    put(rn, 9, '자체', XS.th, 2); put(rn, 11, '외주', XS.th, 2); put(rn, 13, '외주 비중', XS.th, 1); rn++;
     equipSummary(list).forEach(function (o) {
       var pct = Math.round(o.out * 100 / ((o.self + o.out) || 1));
-      html += '<tr><td colspan="3" style="' + B + 'font-weight:bold;">' + xlsEsc(o.equip) + '</td>' +
-        '<td colspan="2" style="' + B + 'text-align:center;">' + o.count + '</td>' +
-        '<td colspan="3" style="' + B + 'text-align:right;mso-number-format:"#,##0";">' + o.cost + '</td>' +
-        '<td colspan="2" style="' + B + 'text-align:center;">' + o.self + '</td>' +
-        '<td colspan="2" style="' + B + 'text-align:center;">' + o.out + '</td>' +
-        '<td style="' + B + 'text-align:center;">' + pct + '%</td></tr>';
+      put(rn, 1, o.equip, XS.bold, 3); put(rn, 4, o.count, XS.ctr, 2);
+      put(rn, 6, Number(o.cost) || 0, XS.num, 3); put(rn, 9, o.self, XS.ctr, 2);
+      put(rn, 11, o.out, XS.ctr, 2); put(rn, 13, pct + '%', XS.ctr, 1); rn++;
     });
-    html += '<tr height="18"><td colspan="' + n + '" style="border-top:1pt solid #CFD6DF;font-size:7.5pt;color:#7A818C;padding-top:4px;">' +
-      xlsEsc('※ 월말 정산용 목록입니다. 「정산」 열이 「정산 대기」인 건은 세금계산서·입금 처리를 확인하세요.') + '</td></tr>';
-
-    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
-      '<head><meta charset="utf-8">' +
-      '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>' +
-      '<x:Name>수리목록</x:Name><x:WorksheetOptions>' +
-      '<x:PageSetup><x:Layout x:Orientation="Landscape" x:CenterHorizontal="1"/>' +
-      '<x:PageMargins x:Left="0.39" x:Right="0.39" x:Top="0.47" x:Bottom="0.39"/>' +
-      '</x:PageSetup><x:Print><x:FitWidth>1</x:FitWidth><x:FitHeight>0</x:FitHeight>' +
-      '<x:ValidPrinterInfo/><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print>' +
-      '</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
-      '<style>td{font-family:"맑은 고딕",Malgun Gothic,sans-serif;font-size:9pt;mso-number-format:"\\@";vertical-align:middle;padding:2px 4px;}</style>' +
-      '</head><body>' +
-      '<table border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed;width:' + totalW + 'px;">' +
-      cols + html + '</table></body></html>';
+    put(rn, 1, '※ 월말 정산용 목록입니다. 「정산」이 「정산 대기」인 건은 세금계산서·입금 처리를 확인하세요.', XS.note, n);
+    return sh;
   }
 
+  function downloadXls(r) {
+    downloadXlsx(reportFileName(r), xlsxBook([reportSheet(r)]));
+    toast('엑셀 보고서(.xlsx)를 내려받았습니다 — 휴대폰 엑셀·구글 시트에서 열립니다');
+  }
   function downloadListXls() {
     var list = filtered();
     if (!list.length) { toast('내려받을 기록이 없습니다 — 필터를 확인하세요'); return; }
@@ -4114,14 +4429,114 @@ a.telbtn .ic{width:13px;height:13px}
       (hist.equip !== 'all' ? ' · ' + hist.equip : '') +
       (hist.settle !== 'all' ? ' · ' + hist.settle : '') +
       (hist.status !== 'all' ? ' · ' + hist.status : '');
-    var html = buildListXls(list, label);
-    var blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '설비수리목록_' + (hist.month ? hist.month.replace('-', '') : '전체') + '_' + todayISO().replace(/-/g, '') + '.xls';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    toast('전체 목록 엑셀(.xls)을 내려받았습니다 · ' + list.length + '건');
+    downloadXlsx(listFileName(), xlsxBook([listSheet(list, label)]));
+    toast('전체 목록 엑셀(.xlsx)을 내려받았습니다 · ' + list.length + '건');
+  }
+  /* 검수용 별칭 */
+  function buildListXls(list, label) { return xlsxBook([listSheet(list || filtered(), label || monthLabel())]); }
+
+  /* ------------------------------------------------------------ 엑셀 미리보기 (내려받기 전) */
+  var xlsxPrev = null;
+  function xpChip(k, v) { return '<span class="kv">' + esc(k) + ' <b>' + esc(v) + '</b></span>'; }
+  function reportPreviewHtml(r) {
+    var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
+    var photos = r.photos || [];
+    var before = photos.filter(function (p) { return p.role !== 'after'; });
+    var after = photos.filter(function (p) { return p.role === 'after'; });
+    var rows = [];
+    var kv = function (k, v) { rows.push('<tr><td class="k">' + esc(k) + '</td><td colspan="3">' + (v || '-') + '</td></tr>'); };
+    var sec = function (t) { rows.push('<tr class="sec"><td colspan="4">' + esc(t) + '</td></tr>'); };
+    kv('설비명', '<b>' + esc(r.equip || '') + '</b>');
+    kv('수리 일자', esc(dstr(r.date)));
+    kv('작성', esc('생산본부' + (r.worker ? ' · ' + r.worker : '')));
+    kv('진행 상태', esc(statusOf(r) + (r.priority === '긴급' ? ' · 긴급' : r.priority === '경미' ? ' · 경미' : '')));
+    kv('수리 업체', esc(r.vendor || '-'));
+    kv('비용', esc(won(r.cost) + (r.costMemo ? ' (' + r.costMemo + ')' : '')));
+    kv('원인 분류', esc((r.cause || '-') + ' / ' + (r.repairType || '-')));
+    kv('정산', esc(r.settle || '해당없음'));
+    kv('수리 요약', esc(summarize(r)));
+    sec('1. 발생 현상');
+    kv('증상', esc((r.symptoms || []).join(' · ') || '증상 미기재') + (r.symptomMemo ? '<br>' + esc(r.symptomMemo) : ''));
+    sec('2. 점검 및 조치 이력');
+    kv('조치 내역', esc((r.actions || []).join(' · ') || '-') + (r.actionMemo ? '<br>' + esc(r.actionMemo) : ''));
+    kv('사용 부품', parts.length ? parts.map(function (p) {
+      return esc((p.name || '-') + (p.spec ? ' / ' + p.spec : '') + (p.qty ? ' / ' + p.qty + '개' : ''));
+    }).join('<br>') : '-');
+    kv('교체 부품', esc(r.replaced || '-'));
+    kv('비고', esc(r.note || '-'));
+    sec('3. 사진 및 부위 설명 (고장 전 / 수리 후)');
+    kv('고장 전', before.length ? before.map(function (p, i) { return '[' + (i + 1) + '] ' + esc(p.name || ''); }).join('<br>') : '없음');
+    kv('수리 후', after.length ? after.map(function (p, i) { return '[' + (i + 1) + '] ' + esc(p.name || ''); }).join('<br>') : '없음');
+    sec('4. 최종 원인 및 조치');
+    kv('원인', esc((r.cause ? '[' + r.cause + '] ' : '') + ((r.symptoms || []).join(' · ') || '증상 미기재')));
+    kv('조치', esc((r.actions || []).join(' · ') || '-') + (r.result ? ' <b>[' + esc(r.result) + ']</b>' : ''));
+    sec('5. 재발 방지 점검 포인트');
+    preventList(r).forEach(function (t, i) { kv('점검 ' + (i + 1), esc(t)); });
+    return '<table class="xp-tbl"><colgroup><col style="width:104px"><col><col><col></colgroup><tbody>' +
+      rows.join('') + '</tbody></table>';
+  }
+  function listPreviewHtml(list) {
+    var rows = list.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (r) {
+      return '<tr>' +
+        '<td class="c">' + esc(dstr(r.date)) + '</td>' +
+        '<td>' + esc(r.equip || '') + '</td>' +
+        '<td class="c">' + esc(statusOf(r)) + '</td>' +
+        '<td>' + esc((r.symptoms || []).join(' · ') || '-') + '</td>' +
+        '<td>' + esc((r.actions || []).join(' · ') || '-') + '</td>' +
+        '<td class="n">' + esc(wonPlain(r.cost) === '-' ? '0' : wonPlain(r.cost)) + '</td></tr>';
+    }).join('');
+    var total = list.reduce(function (s, r) { return s + (Number(r.cost) || 0); }, 0);
+    var head = '<table class="xp-tbl xp-wide"><colgroup><col style="width:106px"><col style="width:96px">' +
+      '<col style="width:60px"><col style="width:200px"><col style="width:220px"><col style="width:88px"></colgroup><thead><tr>' +
+      '<th class="c">날짜</th><th>설비</th><th class="c">상태</th><th>증상</th><th>조치</th><th class="n">비용</th>' +
+      '</tr></thead><tbody>';
+    var sum = '<tr class="sum"><td class="c">합계</td><td colspan="4">' + list.length + '건</td>' +
+      '<td class="n">' + esc(wonPlain(total) === '-' ? '0' : wonPlain(total)) + '</td></tr>';
+    var eqs = equipSummary(list).map(function (o) {
+      var pct = Math.round(o.out * 100 / ((o.self + o.out) || 1));
+      return '<tr><td>' + esc(o.equip) + '</td><td class="c">' + o.count + '회</td>' +
+        '<td class="n">' + esc(wonPlain(o.cost) === '-' ? '0' : wonPlain(o.cost)) + '</td>' +
+        '<td class="c">' + o.self + '</td><td class="c">' + o.out + '</td><td class="c">' + pct + '%</td></tr>';
+    }).join('');
+    var eqHead = '<tr class="sec"><td colspan="6">설비별 요약</td></tr>' +
+      '<tr><th>설비</th><th class="c">고장 횟수</th><th class="n">총 수리비</th>' +
+      '<th class="c">자체</th><th class="c">외주</th><th class="c">외주 비중</th></tr>';
+    return head + rows + sum + eqHead + eqs + '</tbody></table>';
+  }
+  function openXlsxPreview(kind, id) {
+    if (kind === 'report') {
+      var r = DB.records.filter(function (x) { return x.id === id; })[0];
+      if (!r) return;
+      xlsxPrev = { kind: 'report', id: id };
+      $('#xpTitle').textContent = '엑셀 보고서 미리보기 — ' + r.id;
+      $('#xpSum').innerHTML = xpChip('설비', r.equip || '-') + xpChip('수리일', dstr(r.date)) +
+        xpChip('상태', statusOf(r)) + xpChip('비용', won(r.cost)) + xpChip('파일', reportFileName(r));
+      $('#xpBody').innerHTML = reportPreviewHtml(r);
+      $('#xpHint').textContent = '내려받는 .xlsx 파일에 위 내용이 엑셀 표(12열·A4 세로)로 들어갑니다. 휴대폰 엑셀·구글 시트·PC 엑셀에서 열립니다.';
+    } else {
+      var list = filtered();
+      if (!list.length) { toast('내려받을 기록이 없습니다 — 필터를 확인하세요'); return; }
+      var total = list.reduce(function (s, r) { return s + (Number(r.cost) || 0); }, 0);
+      var waitN = list.filter(function (r) { return r.settle === '정산 대기'; }).length;
+      var outN = list.filter(function (r) { return r.repairType === '외주'; }).length;
+      xlsxPrev = { kind: 'list' };
+      $('#xpTitle').textContent = '엑셀 미리보기 — 수리 목록 ' + list.length + '건';
+      $('#xpSum').innerHTML = xpChip('건수', list.length + '건') + xpChip('총 수리비', wonPlain(total) === '-' ? '0원' : wonPlain(total) + '원') +
+        xpChip('외주', outN + '건') + xpChip('정산 대기', waitN + '건') + xpChip('파일', listFileName());
+      $('#xpBody').innerHTML = listPreviewHtml(list);
+      $('#xpHint').textContent = '파일에는 날짜·설비·상태·긴급도·원인·구분·증상·조치·업체·부품·비용·정산·비고 13개 항목과 설비별 요약이 모두 들어갑니다.';
+    }
+    $('#xlsxOv').classList.remove('hidden');
+  }
+  function downloadXlsxPrev() {
+    if (!xlsxPrev) return;
+    if (xlsxPrev.kind === 'report') {
+      var r = DB.records.filter(function (x) { return x.id === xlsxPrev.id; })[0];
+      if (r) downloadXls(r);
+    } else {
+      downloadListXls();
+    }
+    $('#xlsxOv').classList.add('hidden');
   }
 
   /* ------------------------------------------------------------ 메타 · 설정 */
@@ -4535,7 +4950,7 @@ a.telbtn .ic{width:13px;height:13px}
   /* ------------------------------------------------------------ 이벤트 */
   function bind() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-pick],[data-quick],[data-tab],[data-eq],[data-hst],[data-heq],[data-period],[data-peq],[data-rec],[data-close],[data-openrec],[data-editrec],[data-done],[data-new],[data-setstatus],[data-partrm],[data-photorm],[data-roletoggle],[data-retryq],[data-periadd],[data-periedit],[data-peridone],[data-loadrec],[data-preset],[data-copy],[data-eqnote],[data-eqnotesave],[data-eqnotephoto],[data-eqphotodel],[data-spminus],[data-spplus],[data-spdel],[data-followdone],[data-followtoggle],[data-hsettle],[data-hmonth],[data-vendoradd],[data-workeradd],[data-vdedit],[data-vddel],[data-vntedit],[data-vntdel]') : null;
+      var t = e.target.closest ? e.target.closest('[data-pick],[data-quick],[data-tab],[data-eq],[data-hst],[data-heq],[data-period],[data-peq],[data-rec],[data-close],[data-openrec],[data-editrec],[data-done],[data-new],[data-setstatus],[data-partrm],[data-photorm],[data-roletoggle],[data-retryq],[data-periadd],[data-periedit],[data-peridone],[data-loadrec],[data-preset],[data-copy],[data-eqnote],[data-eqnotesave],[data-eqnotephoto],[data-eqphotodel],[data-spminus],[data-spplus],[data-spdel],[data-followdone],[data-followtoggle],[data-hsettle],[data-hmonth],[data-vendoradd],[data-workeradd],[data-workeradmin],[data-wkedit],[data-wkdel],[data-wkdelyes],[data-wkdelno],[data-vdedit],[data-vddel],[data-vntedit],[data-vntdel]') : null;
       if (!t) return;
       var d = t.dataset;
 
@@ -4556,7 +4971,14 @@ a.telbtn .ic{width:13px;height:13px}
       if (d.hsettle) { hist.settle = d.hsettle; renderHistory(); return; }
       if (d.hmonth) { hist.month = ''; renderHistory(); return; }
       if (d.vendoradd !== undefined) { openVendors(true); return; }
-      if (d.workeradd !== undefined) { addWorker(); return; }
+      if (d.workeradd !== undefined) { openWorkers(true); return; }
+      if (d.workeradmin !== undefined) { openWorkers(false); return; }
+      if (d.wkedit !== undefined) { editWorkerName(d.wkedit); return; }
+      if (d.wkdel !== undefined) {
+        workerDelAsk = d.wkdel; workerEditName = null; renderWorkerList(); return;
+      }
+      if (d.wkdelyes !== undefined) { deleteWorkerName(d.wkdelyes); return; }
+      if (d.wkdelno !== undefined) { workerDelAsk = null; renderWorkerList(); return; }
       if (d.vdedit) { editVendor(d.vdedit); return; }
       if (d.vddel) { removeVendor(d.vddel); return; }
       if (d.vntedit) { editVendorTab(d.vntedit); return; }
@@ -4767,7 +5189,8 @@ a.telbtn .ic{width:13px;height:13px}
       renderHistory();
       if (hist.month) toast(monthLabel() + ' 기록만 보입니다');
     });
-    $('#btnHistXls').addEventListener('click', downloadListXls);
+    $('#btnHistXls').addEventListener('click', function () { openXlsxPreview('list'); });
+    $('#xpDownload').addEventListener('click', downloadXlsxPrev);
 
     /* 미완료 사유 · 예정일 */
     $('#btnAddHold').addEventListener('click', addHoldReason);
@@ -4827,10 +5250,10 @@ a.telbtn .ic{width:13px;height:13px}
     $('#btnPeriDelete').addEventListener('click', deletePeri);
 
     $('#detailPrint').addEventListener('click', function () { openReport(detailId); });
+    $('#detailPreview').addEventListener('click', function () { if (detailId) openReport(detailId); });
     $('#detailCopy').addEventListener('click', function () { if (detailId) startCopy(detailId); });
     $('#detailExcel').addEventListener('click', function () {
-      var r = DB.records.filter(function (x) { return x.id === detailId; })[0];
-      if (r) downloadXls(r);
+      if (detailId) openXlsxPreview('report', detailId);
     });
     $('#detailEdit').addEventListener('click', editDetail);
     $('#detailDelete').addEventListener('click', deleteDetail);
@@ -5065,6 +5488,8 @@ a.telbtn .ic{width:13px;height:13px}
     setStatus: setStatus,
     releaseFollow: releaseFollow,
     buildListXls: function (list) { return buildListXls(list || filtered(), monthLabel()); },
+    buildXlsx: function (list) { return buildListXls(list || filtered(), monthLabel()); },
+    openXlsxPreview: openXlsxPreview,
     downloadListXls: downloadListXls,
     filtered: filtered,
     equipSummary: equipSummary,

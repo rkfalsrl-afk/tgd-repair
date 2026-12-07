@@ -2,7 +2,7 @@
    index.html 은 단일 파일이라 앱 화면 전체가 캐시 하나로 열린다.
    기록은 localStorage, 사진은 업로드 큐(localStorage)에 남으므로
    인터넷이 끊겨도 조회·작성·인쇄가 모두 된다. */
-const CACHE = 'tgd-repair-v3';
+const CACHE = 'tgd-repair-v25-1';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
