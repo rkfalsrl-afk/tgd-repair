@@ -4269,10 +4269,15 @@ a.telbtn .ic{width:13px;height:13px}
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
-  /* 보고서 머리에 넣는 회사 줄 — 판매용은 설정한 회사명·부서명, 현장용은 태극당 광주공장 */
+  /* 보고서 머리에 넣는 회사 줄 — 설정한 회사명·부서명(현장 배포본은 고정 문구) */
   function xlsxBrandLine() {
     if (typeof companyLine === 'function') return companyLine();
     return '太極堂 TAEGEUKDANG · 태극당 광주공장 · 생산본부';
+  }
+  /* 보고서 '작성' 칸 — 판매용은 설정한 회사명·부서명, 현장 배포본은 생산본부 */
+  function xlsxAuthorLine(worker) {
+    var base = (typeof companyLine === 'function') ? companyLine() : '생산본부';
+    return base + (worker ? ' · ' + worker : '');
   }
   function safeFile(s) { return String(s == null ? '' : s).replace(/[\\/:*?"<>|\s]/g, ''); }
   function reportFileName(r) {
@@ -4300,7 +4305,7 @@ a.telbtn .ic{width:13px;height:13px}
 
     put(3, 1, '설비명', XS.th, 2); put(3, 3, r.equip || '', XS.norm, 3);
     put(3, 6, '수리 일자', XS.th, 2); put(3, 8, dstr(r.date), XS.norm, 5);
-    put(4, 1, '작성', XS.th, 2); put(4, 3, '생산본부' + (r.worker ? ' · ' + r.worker : ''), XS.norm, 3);
+    put(4, 1, '작성', XS.th, 2); put(4, 3, xlsxAuthorLine(r.worker), XS.norm, 3);
     put(4, 6, '진행 상태', XS.th, 2);
     put(4, 8, statusOf(r) + (r.priority === '긴급' ? ' · 긴급' : r.priority === '경미' ? ' · 경미' : ''), XS.norm, 5);
     put(5, 1, '수리 업체', XS.th, 2); put(5, 3, r.vendor || '-', XS.norm, 3);
@@ -4448,7 +4453,7 @@ a.telbtn .ic{width:13px;height:13px}
     var sec = function (t) { rows.push('<tr class="sec"><td colspan="4">' + esc(t) + '</td></tr>'); };
     kv('설비명', '<b>' + esc(r.equip || '') + '</b>');
     kv('수리 일자', esc(dstr(r.date)));
-    kv('작성', esc('생산본부' + (r.worker ? ' · ' + r.worker : '')));
+    kv('작성', esc(xlsxAuthorLine(r.worker)));
     kv('진행 상태', esc(statusOf(r) + (r.priority === '긴급' ? ' · 긴급' : r.priority === '경미' ? ' · 경미' : '')));
     kv('수리 업체', esc(r.vendor || '-'));
     kv('비용', esc(won(r.cost) + (r.costMemo ? ' (' + r.costMemo + ')' : '')));
