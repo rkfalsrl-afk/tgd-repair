@@ -1902,6 +1902,8 @@ a.telbtn .ic{width:13px;height:13px}
 
   /* ------------------------------------------------------------ 저장소 */
   var DB = null;
+  /* 창 전환 자동 동기화 — 진행 중인 저장(시트 쓰기) 개수. api() 가 시트를 고칠 때마다 올리고 내린다. */
+  var saveBusy = 0;
   var session = null;
   var uploading = new Map();   /* 사진 원본(업로드용)은 메모리에만 둔다 */
 
@@ -3154,11 +3156,18 @@ a.telbtn .ic{width:13px;height:13px}
       return fetch(url + '?action=' + encodeURIComponent(action) + '&' + qs, { method: 'GET', redirect: 'follow' })
         .then(function (r) { return r.json(); });
     }
+    /* 저장·사진 올리기처럼 시트를 고치는 요청은 진행 중인 동안 센다 —
+       그 사이에 창 전환 자동 동기화가 끼어들지 않게 (2026-12-08) */
+    saveBusy++;
     return fetch(url, {
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body)
-    }).then(function (r) { return r.json(); });
+    }).then(function (r) { return r.json(); }).then(function (v) {
+      saveBusy = Math.max(0, saveBusy - 1); return v;
+    }, function (e) {
+      saveBusy = Math.max(0, saveBusy - 1); throw e;
+    });
   }
 
   function saveRemote(rec) {
@@ -4629,6 +4638,35 @@ a.telbtn .ic{width:13px;height:13px}
     return added;
   }
 
+  /* ------------------------------------------------------------ 창 전환 자동 동기화 (2026-12-08)
+     폰에서 다른 앱을 보고 돌아오거나(PWA 를 다시 열었을 때) 구글 시트를 조용히 한 번 더 읽어
+     다른 기기에서 올린 기록을 받아 둔다. 화면에는 알리지 않고 새로 받은 게 있으면 목록만 새로 그린다.
+     · 편집 창(오버레이)이 열려 있거나 저장·전송이 진행 중이면 건너뛴다 — 입력 중인 내용 보호
+     · 마지막 확인에서 15초가 안 됐으면 건너뛴다
+     · 오프라인·주소 없음·오류는 조용히 넘긴다 */
+  var AUTO_PULL_MS = 15000, lastPullAt = 0;
+  function editingNow() {
+    if (saveBusy > 0) return true;                                   /* 저장·전송 중 */
+    if ($$('.ov:not(.hidden), .rpov:not(.hidden)').length) return true;  /* 편집 창 열림 */
+    return false;
+  }
+  function autoPull() {
+    if (!DB || DEMO || !syncReady() || editingNow()) return false;   /* 미리보기(판매용 데모)는 시트를 건드리지 않는다 */
+    if (navigator.onLine === false) return false;
+    var now = Date.now();
+    if (now - lastPullAt < AUTO_PULL_MS) return false;
+    lastPullAt = now;
+    api('list', {}).then(function (res) {
+      if (!res || !res.ok || !Array.isArray(res.records)) return;
+      var added = mergeRemote(res);
+      lastPullAt = Date.now();
+      /* 새로 받은 게 없어도 배지·안내줄은 최신 상태로 맞춰 둔다(시트 동기화 여부) */
+      updateBadges(); updateAppInfo();
+      return added;
+    }).catch(function () { /* 자동이라 조용히 넘긴다 */ });
+    return true;
+  }
+
   function changePin() {
     var a = $('#setPinNew').value.trim(), b = $('#setPinNew2').value.trim();
     if (a.length < 4) { toast('PIN은 4자리 이상으로 정하세요'); return; }
@@ -4806,6 +4844,9 @@ a.telbtn .ic{width:13px;height:13px}
     updateBadges();
     updateAppInfo();
     setTab(tab);
+    /* 시작할 때(boot) 구글 시트에 더 새 기록이 있는지 조용히 한 번 확인한다 — 화면부터 그리고 나서
+       (2026-12-08) 시트 주소가 없거나 미리보기면 autoPull 이 알아서 건너뛴다. */
+    setTimeout(autoPull, 500);
     if (DEMO && DB.records.length && !sessionStorage.getItem('tgd_demo_seen')) {
       sessionStorage.setItem('tgd_demo_seen', '1');
       setTimeout(function () { toast('샘플 기록 ' + DB.records.length + '건 — 설비 탭에서 바로 확인하세요'); }, 600);
@@ -5283,6 +5324,11 @@ a.telbtn .ic{width:13px;height:13px}
       if (r) downloadXls(r);
     });
     window.addEventListener('resize', function () { if (!$('#reportOv').classList.contains('hidden')) fitReport(); });
+    /* 창을 다시 활성화하면(폰에서 다른 앱 갔다 오기·PC 탭 전환) 시트에서 최신 기록을 조용히 받아 온다.
+       편집 창이 열려 있거나 저장 중일 때는 autoPull 안에서 건너뛴다. (2026-12-08) */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') autoPull();
+    });
 
     $('#btnPingSync').addEventListener('click', pingSync);
     $('#btnChangePin').addEventListener('click', changePin);
@@ -5498,6 +5544,11 @@ a.telbtn .ic{width:13px;height:13px}
     processFile: function (file, maxW) { return processFile(file, maxW || 420, 0.7); },
     queueLength: queueLength,
     flushQueue: flushQueue,
+    /* 🔄 창 전환 자동 동기화 — 테스트·검수 핸들 */
+    sync: {
+      pull: autoPull, busy: function () { return saveBusy; },
+      at: function () { return lastPullAt; }, setAt: function (v) { lastPullAt = v || 0; }
+    },
     setSync: function (url) { DB.settings.syncUrl = url || ''; persist(true); updateBadges(); },
     startNew: startNew,
     startCopy: startCopy,
