@@ -6059,6 +6059,20 @@ a.telbtn .ic{width:13px;height:13px}
   function backArm() {
     try { history.pushState({ _guard: 1 }, ''); } catch (e) { /* file:// 등 기록을 못 만드는 곳 */ }
   }
+  /* 안드로이드 크롬·홈 화면 앱은 사용자 손짓 없이 쌓은 기록 자리를 뒤로가기에서 건너뛴다
+     (History Manipulation Intervention) → 그대로 두면 첫 뒤로가기에 앱이 바로 닫힌다.
+     첫 터치·클릭 때 손짓과 함께 가드 자리를 한 번 더 쌓아 둔다. */
+  var backGestureArmed = false;
+  function backArmByGesture() {
+    if (backGestureArmed) return;
+    backGestureArmed = true;
+    backArm();
+  }
+  function backWatchFirstTouch() {
+    var opt = { once: true, capture: true, passive: true };
+    try { document.addEventListener('pointerdown', backArmByGesture, opt); } catch (e) {}
+    try { document.addEventListener('touchstart', backArmByGesture, opt); } catch (e) {}
+  }
   function backTopOverlay() {
     var rep = document.querySelector('#reportOv:not(.hidden)');
     if (rep) return rep;
@@ -6076,6 +6090,7 @@ a.telbtn .ic{width:13px;height:13px}
   function setupBackGuard() {
     if (!window.history || !history.pushState) return;
     backArm();
+    backWatchFirstTouch();
     window.addEventListener('popstate', function () {
       if (backCloseOverlay()) { backArm(); return; }
       var now = Date.now();
