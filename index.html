@@ -2434,6 +2434,13 @@ a.telbtn .ic{width:13px;height:13px}
             e.preventDefault(); vendorFoldOpen = !vendorFoldOpen; applyVendorFold();
           }
         });
+        /* 업체·비용을 입력하는 동안에도 접힌 헤더의 요약이 바로 맞게 */
+        ['#fVendor', '#fCost'].forEach(function (sel) {
+          var el = $(sel);
+          if (el) el.addEventListener('input', function () {
+            var s = $('#vendorCardSum'); if (s) s.textContent = vendorFoldSummary();
+          });
+        });
       }
     }
   }
