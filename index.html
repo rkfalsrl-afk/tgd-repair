@@ -592,7 +592,7 @@ input::placeholder,textarea::placeholder{color:#B4BFCB;font-weight:500}
 
 /* ==========================================================================
    보고서 (인쇄·미리보기) — 화면과 같은 슬레이트 네이비 문서 톤
-   A4 세로 · 왼쪽 20mm 펀치 여백 · 사진 4장까지 1쪽 / 5장 이상 2쪽 자동
+   A4 세로 · 왼쪽 20mm 펀치 여백 · 사진 3구분(고장·교체·수리 후) 2장씩 1쪽 / 넘치면 2쪽 자동
    ========================================================================== */
 .rpov{position:fixed;inset:0;z-index:110;background:#DFE5ED;display:flex;flex-direction:column}
 .rp-toolbar{
@@ -655,7 +655,7 @@ input::placeholder,textarea::placeholder{color:#B4BFCB;font-weight:500}
 .rp-body{border:.3mm solid #D3DCE6;border-top:0;padding:2mm 2.6mm;font-size:8.8pt;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .rp-body.plain{border:0;padding:1.6mm 0 0}
 .rp-tbl.under{margin-top:0}
-/* 사진 — 고장 전 / 수리 후 비교 */
+/* 사진 — 고장 / 교체 / 수리 후 비교 */
 .rp-cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:0}
 .rp-cmp th{font-size:8pt;font-weight:800;padding:1.2mm 2mm;border:.3mm solid #D3DCE6}
 .rp-cmp th.before{background:#FCF1E4;color:#9A4A10}
@@ -827,6 +827,20 @@ a.telbtn .ic{width:13px;height:13px}
   .eqtabs{flex-wrap:wrap;overflow:visible}
   .perigrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
 }
+
+/* 사진 구분 3종 — 고장 / 교체 / 수리 후 (2026-12-08) */
+.photo-drop.replace{border-color:#D6DBFB;background:#F7F8FF;color:#3743A8}
+.photo-drop.replace .pd-ic{background:#EAEDFE;color:#3743A8}
+.photo-3{display:grid;grid-template-columns:1fr;gap:7px;margin-top:2px}
+@media(min-width:560px){.photo-3{grid-template-columns:1fr 1fr 1fr}}
+.pcell .tag.replace{background:rgba(55,67,168,.92)}
+.dgrp.replace{color:#3743A8}
+.rp-cmp.rp-cmp3 th.replace{background:#EEF2FF;color:#3743A8}
+.rp-cmp.rp-cmp3 td{padding:1.2mm}
+.rp-cmp.rp-cmp3 .shots{gap:1.2mm}
+.rp-cmp.rp-cmp3 .rp-shot .im{height:24mm}
+.rp-legend b.replace{color:#3743A8}
+.rp-shot .cap.rf b{color:#3743A8}
 </style>
 </head>
 <body class="locked">
@@ -1139,27 +1153,33 @@ a.telbtn .ic{width:13px;height:13px}
 
     <div class="card">
       <div class="card-h">
-        <h2><svg class="ic"><use href="#i-camera"/></svg>사진 첨부 (고장 전 / 수리 후)</h2>
+        <h2><svg class="ic"><use href="#i-camera"/></svg>사진 첨부 (고장 / 교체 / 수리 후)</h2>
         <span class="sp" id="photoCount">0장</span>
       </div>
       <div class="card-b">
-        <div class="photo-2">
+        <div class="photo-3">
           <button class="photo-drop" id="btnPhotoBefore">
             <span class="pd-ic"><svg class="ic"><use href="#i-camera"/></svg></span>
-            <span>고장 전 사진
+            <span>고장 사진
               <small>고장 난 모습 · 여러 장 한 번에</small>
+            </span>
+          </button>
+          <button class="photo-drop replace" id="btnPhotoReplace">
+            <span class="pd-ic"><svg class="ic"><use href="#i-tool"/></svg></span>
+            <span>교체 사진
+              <small>새 부품·교체한 모습 · 여러 장 한 번에</small>
             </span>
           </button>
           <button class="photo-drop after" id="btnPhotoAfter">
             <span class="pd-ic"><svg class="ic"><use href="#i-check"/></svg></span>
             <span>수리 후 사진
-              <small>고친 뒤 모습 · 보고서에서 전/후 비교</small>
+              <small>고친 뒤 모습 · 보고서에서 비교</small>
             </span>
           </button>
         </div>
         <div class="pgrid" id="photoGrid"></div>
         <div class="upq hidden" id="upqLine"></div>
-        <p class="hint" style="margin-top:7px">사진 칸의 <b>고장 전 / 수리 후</b> 표시를 눌러 바꿀 수 있습니다. 저장하면 구글 드라이브 폴더로 올라갑니다.</p>
+        <p class="hint" style="margin-top:7px">사진 칸의 <b>고장 / 교체 / 수리 후</b> 표시를 누르면 차례로 바뀝니다. 버튼을 누르면 여러 장을 한 번에 고를 수 있습니다. 저장하면 구글 드라이브 폴더로 올라갑니다.</p>
         <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
       </div>
     </div>
@@ -1634,7 +1654,7 @@ a.telbtn .ic{width:13px;height:13px}
    태극당 광주공장 · 설비 수리이력 (v2.2)
    --------------------------------------------------------------------------
    - 11개 설비·구역 탭 → 누르면 그 설비 수리내역 / 미완료 고장 모아보기
-   - 진행 상태(접수·수리중·완료), 고장 전/수리 후 사진, 업체·교체부품·비용
+   - 진행 상태(접수·수리중·완료), 고장·교체·수리 후 사진, 업체·교체부품·비용
    - 정기점검·소모품 교체 주기(D-day) + 예비 부품 재고(수량 −/+)·설비 상시 메모
    - 월말 정산: 월별/설비별 요약, 전체 목록 엑셀(.xlsx), 정산 대기 필터
    - 단골 업체 연락처(버튼 선택 + tel: 전화), 원인 분류·자체/외주, 긴급도
@@ -1643,13 +1663,13 @@ a.telbtn .ic{width:13px;height:13px}
    - 버튼식 기록 입력 → 이 기기(localStorage) + 구글 시트(Code.gs) 누적
    - 사진 → 구글 드라이브 업로드(Code.gs uploadPhoto) · 실패 시 재시도 큐
    - 지난 수리보고서 엑셀 양식 그대로 인쇄(A4, 왼쪽 20mm 펀치 여백)
-     · 사진 4장까지 1쪽, 5장 이상은 2쪽으로 자동 분리
+     · 사진은 1쪽에 고장·교체·수리 후 2장씩(최대 6장), 한 구분이 3장 이상이면 4장 + 2쪽으로 자동 분리
    - 기록은 자동으로 지워지지 않는다(수동 삭제만).
    ========================================================================== */
 (function () {
   'use strict';
 
-  var VERSION = 'v2.5.2 · 2026-12-07';
+  var VERSION = 'v2.5.3 · 2026-12-08';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -1931,7 +1951,7 @@ a.telbtn .ic{width:13px;height:13px}
     r.actions = Array.isArray(r.actions) ? r.actions : [];
     r.photos = (Array.isArray(r.photos) ? r.photos : []).map(function (p) {
       return { id: p.id || uid('ph'), name: p.name || '사진', thumb: p.thumb || '', url: p.url || '',
-        drive: !!p.url, role: p.role === 'after' ? 'after' : 'before' };
+        drive: !!p.url, role: photoRole(p) };
     });
     r.vendor = r.vendor || ''; r.replaced = r.replaced || ''; r.costMemo = r.costMemo || '';
     r.cost = Number(r.cost) || 0;
@@ -2405,25 +2425,68 @@ a.telbtn .ic{width:13px;height:13px}
         '<button type="button" class="rm" data-partrm="' + i + '" aria-label="부품 줄 삭제">✕</button>' +
         '</div>';
     }).join('');
+    updatePartCount();
+  }
+
+  /* 부품 개수 표시만 갱신 — 입력 중에는 이 함수만 부른다(줄을 다시 그리지 않는다) */
+  function updatePartCount() {
+    var el = $('#partCount');
+    if (!el) return;
     var used = form.parts.filter(function (p) { return (p.name || '').trim() || (p.spec || '').trim(); });
-    $('#partCount').textContent = used.length + '개';
+    el.textContent = used.length + '개';
+  }
+
+  /* ------------------------------------------------------ 사진 구분 (고장 / 교체 / 수리 후) */
+  /* role 값은 예전 기록과 맞추기 위해 before · replace · after 세 가지를 쓴다.
+     before/after 만 있던 기록도 그대로 읽힌다(replace 가 없으면 예전과 똑같이 보인다). */
+  function photoRole(p) {
+    var r = (p && p.role) || '';
+    if (r === 'replace') return 'replace';
+    if (r === 'after') return 'after';
+    return 'before';
+  }
+  function roleLabel(p) {
+    var r = photoRole(p);
+    return r === 'replace' ? '교체' : r === 'after' ? '수리 후' : '고장';
+  }
+  function roleLabelFull(p) {
+    var r = photoRole(p);
+    return r === 'replace' ? '교체 사진' : r === 'after' ? '수리 후 사진' : '고장 사진';
+  }
+  function nextPhotoRole(role) {
+    var r = photoRole({ role: role });
+    return r === 'before' ? 'replace' : r === 'replace' ? 'after' : 'before';
+  }
+  function roleCounts(photos) {
+    var c = { before: 0, replace: 0, after: 0 };
+    (photos || []).forEach(function (p) { c[photoRole(p)]++; });
+    return c;
+  }
+  function photosByRole(photos) {
+    var g = { before: [], replace: [], after: [] };
+    (photos || []).forEach(function (p) { g[photoRole(p)].push(p); });
+    return g;
   }
 
   function renderPhotos() {
     var g = $('#photoGrid');
     g.innerHTML = form.photos.map(function (p, i) {
       var src = p.thumb || p.url || '';
-      var role = p.role === 'after' ? 'after' : 'before';
+      var role = photoRole(p);
       return '<div class="pcell' + (src ? '' : ' loading') + '">' +
         (src ? '<img src="' + esc(src) + '" alt="사진 ' + (i + 1) + '">' : '<svg class="ic"><use href="#i-image"/></svg>') +
-        '<button type="button" class="tag ' + role + '" data-roletoggle="' + i + '" aria-label="고장 전/수리 후 바꾸기">' +
-          (role === 'after' ? '수리 후' : '고장 전') + '</button>' +
+        '<button type="button" class="tag ' + role + '" data-roletoggle="' + i + '" aria-label="사진 구분 바꾸기 — 고장 · 교체 · 수리 후">' +
+          roleLabel(p) + '</button>' +
         '<button type="button" class="rm" data-photorm="' + i + '" aria-label="사진 빼기">✕</button>' +
         '</div>';
     }).join('');
     var c = form.photos.length;
-    var b = form.photos.filter(function (p) { return p.role !== 'after'; }).length;
-    $('#photoCount').textContent = c + '장' + (c ? ' (고장 전 ' + b + ' · 수리 후 ' + (c - b) + ')' : '');
+    var by = roleCounts(form.photos);
+    var bits = [];
+    if (by.before) bits.push('고장 ' + by.before);
+    if (by.replace) bits.push('교체 ' + by.replace);
+    if (by.after) bits.push('수리 후 ' + by.after);
+    $('#photoCount').textContent = c + '장' + (c ? ' (' + bits.join(' · ') + ')' : '');
     updateBadges();
   }
 
@@ -3415,11 +3478,11 @@ a.telbtn .ic{width:13px;height:13px}
     $('#detailTitle').innerHTML = '<svg class="ic"><use href="#i-tool"/></svg>' + esc(r.equip) +
       ' <span class="badge st ' + STATUS_CLASS[st] + '">' + st + '</span>';
     var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
-    var before = (r.photos || []).filter(function (p) { return p.role !== 'after'; });
-    var after = (r.photos || []).filter(function (p) { return p.role === 'after'; });
+    var byRole = photosByRole(r.photos);
+    var before = byRole.before, repl = byRole.replace, after = byRole.after;
     function grp(title, list, cls) {
       if (!list.length) return '';
-      return '<div class="block"><h4>' + title + ' ' + list.length + '장</h4><div class="dgrp ' + cls + '">' + title + '</div><div class="dgrid">' +
+      return '<div class="block"><h4>' + title + ' 사진 ' + list.length + '장</h4><div class="dgrp ' + cls + '">' + title + '</div><div class="dgrid">' +
         list.map(function (p, i) {
           return '<img src="' + esc(p.thumb || p.url) + '" alt="' + title + ' 사진 ' + (i + 1) + '">';
         }).join('') + '</div></div>';
@@ -3475,7 +3538,7 @@ a.telbtn .ic{width:13px;height:13px}
         parts.map(function (p) { return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.spec) + '</td><td>' + esc(p.qty) + '</td></tr>'; }).join('') +
         '</table></div>' : '') +
       (r.replaced ? '<div class="block"><h4>교체 부품</h4><div class="rc-line" style="-webkit-line-clamp:unset">' + esc(r.replaced) + '</div></div>' : '') +
-      grp('고장 전', before, '') + grp('수리 후', after, 'after') +
+      grp('고장', before, '') + grp('교체', repl, 'replace') + grp('수리 후', after, 'after') +
       (r.note ? '<div class="block"><h4>비고</h4><div class="rc-line" style="-webkit-line-clamp:unset;white-space:pre-wrap">' + esc(r.note) + '</div></div>' : '');
     $('#detailOv').classList.remove('hidden');
   }
@@ -3885,23 +3948,33 @@ a.telbtn .ic{width:13px;height:13px}
     return prevent;
   }
 
-  /* 사진 배분: 1쪽 최대 4장(고장 전/수리 후 각 2장 기준), 나머지는 2쪽 */
+  /* 사진 배분 — 세 구분(고장·교체·수리 후)이 모두 2장 이하면 1쪽에 3칸 표로 최대 6장,
+     한 구분이 3장 이상이면 예전처럼 1쪽 4장 한 줄 + 나머지 2쪽 */
   function splitReportPhotos(photos) {
-    var b = photos.filter(function (p) { return p.role !== 'after'; });
-    var a = photos.filter(function (p) { return p.role === 'after'; });
-    var b1 = b.slice(0, 2), a1 = a.slice(0, 2);
-    var room = 4 - b1.length - a1.length;
-    if (room > 0) { var eb = b.slice(b1.length, b1.length + room); b1 = b1.concat(eb); room -= eb.length; }
-    if (room > 0) { var ea = a.slice(a1.length, a1.length + room); a1 = a1.concat(ea); }
-    var rest = b.slice(b1.length).concat(a.slice(a1.length));
-    return { b1: b1, a1: a1, rest: rest };
+    var g = photosByRole(photos);
+    var keys = ['before', 'replace', 'after'];
+    var tall = keys.some(function (k) { return g[k].length > 2; });
+    if (!tall) {
+      return { mode: 'grid', p1: { before: g.before.slice(), replace: g.replace.slice(), after: g.after.slice() }, rest: [] };
+    }
+    /* 1쪽 4장 — 구분마다 한 장씩 돌아가며 고르고, 남는 자리는 사진이 많은 구분에서 채운다 */
+    var pick = [];
+    for (var round = 0; round < 2 && pick.length < 4; round++) {
+      keys.forEach(function (k) { if (pick.length < 4 && g[k][round]) pick.push(g[k][round]); });
+    }
+    keys.forEach(function (k) {
+      g[k].forEach(function (p) { if (pick.length < 4 && pick.indexOf(p) < 0) pick.push(p); });
+    });
+    var rest = photos.filter(function (p) { return pick.indexOf(p) < 0; });
+    return { mode: 'row', p1: pick, rest: rest };
   }
 
   function shotBox(p, i) {
-    var af = p.role === 'after';
+    var r = photoRole(p);
+    var cls = r === 'after' ? 'af' : r === 'replace' ? 'rf' : 'bf';
     return '<div class="rp-shot"><div class="im">' +
       (p.thumb || p.url ? '<img src="' + esc(p.thumb || p.url) + '" alt="사진 ' + (i + 1) + '">' : '<span class="none">사진 없음</span>') +
-      '</div><div class="cap ' + (af ? 'af' : 'bf') + '"><b>' + (af ? '수리 후' : '고장 전') + '</b> · ' + esc(p.name || ('사진 ' + (i + 1))) + '</div></div>';
+      '</div><div class="cap ' + cls + '"><b>' + roleLabel(p) + '</b> · ' + esc(p.name || ('사진 ' + (i + 1))) + '</div></div>';
   }
   function shotPlaceholder(text) {
     return '<div class="rp-shot"><div class="im"><span class="none">' + text + '</span></div><div class="cap">첨부 없음</div></div>';
@@ -3935,22 +4008,24 @@ a.telbtn .ic{width:13px;height:13px}
     var sp = splitReportPhotos(photos);
     var totalPages = sp.rest.length ? 2 : 1;
     var st = statusOf(r);
-    var beforeAll = photos.filter(function (p) { return p.role !== 'after'; }).length;
-    var afterAll = photos.length - beforeAll;
+    var cnt = roleCounts(photos);
 
     var cmpBlock = '';
     if (photos.length) {
-      if (sp.b1.length <= 2 && sp.a1.length <= 2) {
+      if (sp.mode === 'grid') {
         cmpBlock =
-          '<table class="rp-cmp"><colgroup><col style="width:50%"><col style="width:50%"></colgroup>' +
-          '<tr><th class="before">고장 전 사진 (' + beforeAll + '장)</th><th class="after">수리 후 사진 (' + afterAll + '장)</th></tr>' +
-          '<tr><td><div class="shots">' + (sp.b1.length ? sp.b1.map(function (p, i) { return shotBox(p, i); }).join('') : shotPlaceholder('고장 전 사진 없음')) +
-            '</div></td><td><div class="shots">' + (sp.a1.length ? sp.a1.map(function (p, i) { return shotBox(p, i); }).join('') : shotPlaceholder('수리 후 사진 없음')) +
-            '</div></td></tr></table>';
+          '<table class="rp-cmp rp-cmp3"><colgroup><col style="width:33.34%"><col style="width:33.33%"><col style="width:33.33%"></colgroup>' +
+          '<tr><th class="before">고장 사진 (' + cnt.before + '장)</th><th class="replace">교체 사진 (' + cnt.replace + '장)</th><th class="after">수리 후 사진 (' + cnt.after + '장)</th></tr>' +
+          '<tr>' + ['before', 'replace', 'after'].map(function (k) {
+            var list = sp.p1[k];
+            return '<td><div class="shots">' + (list.length
+              ? list.map(function (p, i) { return shotBox(p, i); }).join('')
+              : shotPlaceholder(roleLabelFull({ role: k }) + ' 없음')) + '</div></td>';
+          }).join('') + '</tr></table>';
       } else {
-        cmpBlock = '<div class="rp-legend">고장 전 <b class="before">' + beforeAll + '장</b> · 수리 후 <b class="after">' + afterAll +
-          '장</b> — 사진마다 아래에 구분을 적었습니다.</div>' +
-          '<div class="rp-shots4">' + sp.b1.concat(sp.a1).map(function (p, i) { return shotBox(p, i); }).join('') + '</div>';
+        cmpBlock = '<div class="rp-legend">고장 <b class="before">' + cnt.before + '장</b> · 교체 <b class="replace">' + cnt.replace +
+          '장</b> · 수리 후 <b class="after">' + cnt.after + '장</b> — 사진마다 아래에 구분을 적었습니다.</div>' +
+          '<div class="rp-shots4">' + sp.p1.map(function (p, i) { return shotBox(p, i); }).join('') + '</div>';
       }
     } else {
       cmpBlock = '<div class="rp-cmp"><div class="rp-shot" style="flex:none"><div class="im"><span class="none">첨부된 사진이 없습니다</span></div>' +
@@ -4029,7 +4104,7 @@ a.telbtn .ic{width:13px;height:13px}
         '<div class="rp-photos" style="margin-top:3mm">' + sp.rest.map(function (p, i) {
           return '<div class="rp-photo">' +
             '<div class="im">' + (p.thumb || p.url ? '<img src="' + esc(p.thumb || p.url) + '" alt="사진 ' + (i + 5) + '">' : '<span class="none">사진 없음</span>') + '</div>' +
-            '<div class="cap"><b>' + (p.role === 'after' ? '수리 후' : '고장 전') + ' · 사진 ' + (i + 5) + '</b> · ' + esc(p.name || '') + '</div>' +
+            '<div class="cap"><b>' + roleLabel(p) + ' · 사진 ' + (i + 1 + sp.p1.length) + '</b> · ' + esc(p.name || '') + '</div>' +
             '</div>';
         }).join('') + '</div>' +
         '<div class="rp-foot"><div class="note">※ 사진이 많아 2쪽으로 나누어 실었습니다. 1쪽의 개요·조치 내역과 함께 보관하세요.</div>' +
@@ -4048,7 +4123,7 @@ a.telbtn .ic{width:13px;height:13px}
     var pages = $$('.rp-sheet', $('#rpScale')).length;
     $('#rpTitle').textContent = r.equip + ' 수리보고서';
     $('#rpSub').textContent = r.id + ' · ' + dstr(r.date) + ' · A4 ' + pages + '쪽' +
-      ((r.photos || []).length >= 5 ? ' (사진 5장 이상 자동 2쪽)' : '');
+      (pages > 1 ? ' (사진이 많아 2쪽으로 나눠 실었습니다)' : '');
     $('#reportOv').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     fitReport();
@@ -4314,8 +4389,8 @@ a.telbtn .ic{width:13px;height:13px}
   function reportSheet(r) {
     var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
     var photos = r.photos || [];
-    var before = photos.filter(function (p) { return p.role !== 'after'; });
-    var after = photos.filter(function (p) { return p.role === 'after'; });
+    var byRole = photosByRole(photos);
+    var before = byRole.before, repl = byRole.replace, after = byRole.after;
     var W = [];
     for (var i = 0; i < 12; i++) W.push(8.6);
     var sh = new XSheet('수리보고서', W);
@@ -4354,15 +4429,17 @@ a.telbtn .ic{width:13px;height:13px}
     put(17, 1, '비고', XS.th, 3);
     put(17, 4, (r.note || '-') + (r.costMemo ? ' / 비용 메모: ' + r.costMemo : ''), XS.txt, 9);
     sh.row();
-    put(19, 1, '3.  사진 및 부위 설명  (고장 전 / 수리 후)', XS.sec, 12); sh.heights[19] = 24;
-    put(20, 1, '고장 전 사진', XS.th, 6); put(20, 7, '수리 후 사진', XS.th, 6); sh.heights[20] = 20;
+    put(19, 1, '3.  사진 및 부위 설명  (고장 / 교체 / 수리 후)', XS.sec, 12); sh.heights[19] = 24;
+    put(20, 1, '고장 사진', XS.th, 4); put(20, 5, '교체 사진', XS.th, 4); put(20, 9, '수리 후 사진', XS.th, 4); sh.heights[20] = 20;
     var rn = 21;
-    var k = Math.max(before.length, after.length);
+    var k = Math.max(before.length, repl.length, after.length);
     for (var j = 0; j < k; j++) {
-      put(rn, 1, before[j] ? '[사진 ' + (j + 1) + '] ' + (before[j].name || '') : '', XS.ctr, 3);
-      put(rn, 4, '', XS.ctr, 3);
-      put(rn, 7, after[j] ? '[사진 ' + (j + 1) + '] ' + (after[j].name || '') : '', XS.ctr, 3);
-      put(rn, 10, '', XS.ctr, 3);
+      put(rn, 1, before[j] ? '[사진 ' + (j + 1) + '] ' + (before[j].name || '') : '', XS.ctr, 2);
+      put(rn, 3, '', XS.ctr, 2);
+      put(rn, 5, repl[j] ? '[사진 ' + (j + 1) + '] ' + (repl[j].name || '') : '', XS.ctr, 2);
+      put(rn, 7, '', XS.ctr, 2);
+      put(rn, 9, after[j] ? '[사진 ' + (j + 1) + '] ' + (after[j].name || '') : '', XS.ctr, 2);
+      put(rn, 11, '', XS.ctr, 2);
       sh.heights[rn] = 24;
       rn++;
     }
@@ -4468,8 +4545,8 @@ a.telbtn .ic{width:13px;height:13px}
   function reportPreviewHtml(r) {
     var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
     var photos = r.photos || [];
-    var before = photos.filter(function (p) { return p.role !== 'after'; });
-    var after = photos.filter(function (p) { return p.role === 'after'; });
+    var byRole = photosByRole(photos);
+    var before = byRole.before, repl = byRole.replace, after = byRole.after;
     var rows = [];
     var kv = function (k, v) { rows.push('<tr><td class="k">' + esc(k) + '</td><td colspan="3">' + (v || '-') + '</td></tr>'); };
     var sec = function (t) { rows.push('<tr class="sec"><td colspan="4">' + esc(t) + '</td></tr>'); };
@@ -4491,9 +4568,10 @@ a.telbtn .ic{width:13px;height:13px}
     }).join('<br>') : '-');
     kv('교체 부품', esc(r.replaced || '-'));
     kv('비고', esc(r.note || '-'));
-    sec('3. 사진 및 부위 설명 (고장 전 / 수리 후)');
-    kv('고장 전', before.length ? before.map(function (p, i) { return '[' + (i + 1) + '] ' + esc(p.name || ''); }).join('<br>') : '없음');
-    kv('수리 후', after.length ? after.map(function (p, i) { return '[' + (i + 1) + '] ' + esc(p.name || ''); }).join('<br>') : '없음');
+    sec('3. 사진 및 부위 설명 (고장 / 교체 / 수리 후)');
+    [['고장', before], ['교체', repl], ['수리 후', after]].forEach(function (x) {
+      kv(x[0], x[1].length ? x[1].map(function (p, i) { return '[' + (i + 1) + '] ' + esc(p.name || ''); }).join('<br>') : '없음');
+    });
     sec('4. 최종 원인 및 조치');
     kv('원인', esc((r.cause ? '[' + r.cause + '] ' : '') + ((r.symptoms || []).join(' · ') || '증상 미기재')));
     kv('조치', esc((r.actions || []).join(' · ') || '-') + (r.result ? ' <b>[' + esc(r.result) + ']</b>' : ''));
@@ -4977,7 +5055,7 @@ a.telbtn .ic{width:13px;height:13px}
     /* 고른 순서 그대로 칸을 먼저 잡고, 축소본이 만들어지는 대로 채운다 */
     var items = list.map(function (f) {
       return { id: uid('ph'), name: f.name || '사진', thumb: '', url: '', drive: false,
-        role: role === 'after' ? 'after' : 'before', _f: f };
+        role: photoRole({ role: role }), _f: f };
     });
     form.photos = form.photos.concat(items);
     renderPhotos();
@@ -5152,7 +5230,7 @@ a.telbtn .ic{width:13px;height:13px}
       if (d.photorm) { form.photos.splice(+d.photorm, 1); renderPhotos(); return; }
       if (d.roletoggle) {
         var i = +d.roletoggle, ph = form.photos[i];
-        if (ph) { ph.role = ph.role === 'after' ? 'before' : 'after'; renderPhotos(); }
+        if (ph) { ph.role = nextPhotoRole(ph.role); renderPhotos(); }
         return;
       }
       if (d.retryq) { flushQueue(); return; }
@@ -5201,9 +5279,15 @@ a.telbtn .ic{width:13px;height:13px}
     $('#fCostMemo').addEventListener('input', function () { form.costMemo = this.value; });
     $('#fNote').addEventListener('input', function () { form.note = this.value; });
 
+    /* 부품 입력은 값만 담고 줄을 다시 그리지 않는다 —
+       다시 그리면 입력 중인 칸이 사라져 한글 조합(IME)과 커서가 매 글자마다 끊긴다. */
     document.addEventListener('input', function (e) {
       var t = e.target;
-      if (t.dataset && t.dataset.part) { form.parts[+t.dataset.i][t.dataset.part] = t.value; renderParts(); }
+      if (!t.dataset || !t.dataset.part) return;
+      var row = form.parts[+t.dataset.i];
+      if (!row) return;
+      row[t.dataset.part] = t.value;
+      updatePartCount();
     });
 
     $('#btnAddPart').addEventListener('click', function () {
@@ -5214,6 +5298,7 @@ a.telbtn .ic{width:13px;height:13px}
 
     var addRole = 'before';
     $('#btnPhotoBefore').addEventListener('click', function () { addRole = 'before'; $('#fileInput').click(); });
+    $('#btnPhotoReplace').addEventListener('click', function () { addRole = 'replace'; $('#fileInput').click(); });
     $('#btnPhotoAfter').addEventListener('click', function () { addRole = 'after'; $('#fileInput').click(); });
     $('#fileInput').addEventListener('change', function () {
       addFiles(this.files, addRole); this.value = '';
@@ -5498,6 +5583,48 @@ a.telbtn .ic{width:13px;height:13px}
     return db;
   }
   /* ------------------------------------------------------------ 시작 */
+  /* ------------------------------------------------------ 뒤로가기 두 번 → 나가기 (2026-12-08)
+     폰에서 뒤로가기를 한 번 눌러 앱이 곧바로 닫히던 것을 막는다.
+     · 열린 창(모달·상세·보고서 미리보기)이 있으면 그 창만 닫는다
+     · 창이 없으면 '한 번 더 누르면 나갑니다' 안내 → 2초 안에 다시 누르면 나간다 */
+  var backExitAt = 0;
+  function backArm() {
+    try { history.pushState({ _guard: 1 }, ''); } catch (e) { /* file:// 등 기록을 못 만드는 곳 */ }
+  }
+  function backTopOverlay() {
+    var rep = document.querySelector('#reportOv:not(.hidden)');
+    if (rep) return rep;
+    var ovs = $$('.ov:not(.hidden)');
+    return ovs.length ? ovs[ovs.length - 1] : null;
+  }
+  function backCloseOverlay() {
+    var el = backTopOverlay();
+    if (!el) return false;
+    var btn = el.querySelector('#rpClose, [data-close]');
+    if (btn) btn.click(); else el.classList.add('hidden');
+    /* 닫는 사이에 다른 창이 드러났으면 그것도 열린 것으로 본다 */
+    return true;
+  }
+  function setupBackGuard() {
+    if (!window.history || !history.pushState) return;
+    backArm();
+    window.addEventListener('popstate', function () {
+      if (backCloseOverlay()) { backArm(); return; }
+      var now = Date.now();
+      /* 바로 앞에서 '한 번 더' 안내를 띄웠으면 자리를 다시 잡지 않는다 —
+         2초 안에 누른 두 번째 뒤로가기는 그대로 나가진다 */
+      if (backExitAt && now - backExitAt <= 2000) { backExitAt = 0; return; }
+      backExitAt = now;
+      toast('한 번 더 누르면 나갑니다');
+      /* 안내만 하고 자리는 비워 둔다. 2초가 지나도 안 누르면 다시 잡아 다음 뒤로가기를 확인한다 */
+      setTimeout(function () {
+        if (!backExitAt) return;
+        backExitAt = 0;
+        backArm();
+      }, 2000);
+    });
+  }
+
   function boot() {
     DB = loadDB();
     if (!DB) {
@@ -5510,6 +5637,7 @@ a.telbtn .ic{width:13px;height:13px}
     if (!form) form = newForm();
     bind();
     setupPWA();
+    setupBackGuard();
     session = readSession();
     if (NO_LOCK) {
       $('#lock').classList.add('hidden');
