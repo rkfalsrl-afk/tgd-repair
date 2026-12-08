@@ -995,6 +995,10 @@ a.telbtn .ic{width:13px;height:13px}
             </div>
           </div>
         </div>
+        <div class="field" style="margin-top:10px">
+          <label>작업 구분</label>
+          <div class="picks" id="workKindPicks"></div>
+        </div>
         <div class="row2" style="margin-top:10px">
           <div class="field">
             <label>진행 상태</label>
@@ -1085,13 +1089,18 @@ a.telbtn .ic{width:13px;height:13px}
 
     <div class="card">
       <div class="card-h">
-        <h2><svg class="ic"><use href="#i-box"/></svg>사용 부품 / 규격</h2>
+        <h2><svg class="ic"><use href="#i-box"/></svg>사용·교체 부품 / 규격</h2>
         <span class="sp" id="partCount">0개</span>
       </div>
       <div class="card-b">
         <div class="parts" id="partRows"></div>
         <button class="btn btn-soft btn-sm btn-block" id="btnAddPart" style="margin-top:8px">
           <svg class="ic ic-sm"><use href="#i-plus"/></svg>부품 추가</button>
+<!-- 교체 부품 → 사용 부품 카드 (2026-12-08) -->
+        <div class="field" style="margin-top:9px">
+          <label for="fReplaced">교체 부품</label>
+          <input id="fReplaced" type="text" placeholder="예) 급수밸브 20A 1개, 패킹 3개">
+        </div>
         <p class="hint" style="margin-top:7px">부품명 · 규격 · 수량을 넣으면 보고서 표에 그대로 들어갑니다.</p>
       </div>
     </div>
@@ -1115,10 +1124,10 @@ a.telbtn .ic{width:13px;height:13px}
 
     <div class="card">
       <div class="card-h">
-        <h2><svg class="ic"><use href="#i-receipt"/></svg>수리 업체 · 교체 부품 · 비용</h2>
-        <span class="sp">보고서·엑셀에 표시</span>
+        <h2><svg class="ic"><use href="#i-receipt"/></svg>수리 업체 · 비용</h2>
+        <span class="sp"><span id="vendorCardSum">업체 미정 · 0원</span> <b id="vendorFoldLbl">▾</b></span>
       </div>
-      <div class="card-b">
+      <div class="card-b hidden" id="vendorCardBody">
         <div class="picks" id="vendorPicks"></div>
         <div class="row2" style="margin-top:8px">
           <div class="field">
@@ -1129,10 +1138,6 @@ a.telbtn .ic{width:13px;height:13px}
             <label for="fCost">비용 (원)</label>
             <input id="fCost" type="number" inputmode="numeric" min="0" step="1000" placeholder="예) 120000">
           </div>
-        </div>
-        <div class="field" style="margin-top:9px">
-          <label for="fReplaced">교체 부품</label>
-          <input id="fReplaced" type="text" placeholder="예) 급수밸브 20A 1개, 패킹 3개">
         </div>
         <div class="field" style="margin-top:9px">
           <label for="fCostMemo">비용 메모</label>
@@ -1570,6 +1575,49 @@ a.telbtn .ic{width:13px;height:13px}
   </div>
 </div>
 
+<!-- ============================ 설비 관리 (추가·이름 수정·삭제) ============================ -->
+<div class="ov hidden" id="equipMgmtOv">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h3><svg class="ic"><use href="#i-box"/></svg>설비 / 구역 관리</h3>
+      <button class="x" data-close="equipMgmtOv" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <div class="qlist" id="equipMgmtList"></div>
+      <div class="block">
+        <h4 id="equipEditLabel">설비 / 구역 추가</h4>
+        <div class="inline-add">
+          <input type="text" id="eqmName" maxlength="24" autocomplete="off" placeholder="예) 3번 라인, 냉장고실, 압축기" aria-label="설비 / 구역 이름">
+          <button type="button" class="btn btn-primary btn-sm" id="btnEquipMgmtSave">
+            <svg class="ic ic-sm"><use href="#i-save"/></svg>저장</button>
+          <button type="button" class="btn btn-sm hidden" id="btnEquipMgmtCancel">취소</button>
+        </div>
+        <p class="hint" id="equipMgmtHint">이름을 고치면 지난 수리 기록·정기점검의 설비 이름도 함께 바뀝니다.</p>
+      </div>
+    </div>
+    <div class="sheet-f">
+      <button class="btn btn-primary" data-close="equipMgmtOv">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 항목 삭제 (증상·조치·미완료 사유) ============================ -->
+<div class="ov hidden" id="itemOv">
+  <div class="sheet">
+    <div class="sheet-h">
+      <h3 id="itemTitle">항목 관리</h3>
+      <button class="x" data-close="itemOv" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <div class="qlist" id="itemList"></div>
+      <p class="hint" id="itemHint">지운 항목은 선택 버튼에서만 빠지고, 지난 수리 기록에 적힌 내용은 그대로 남습니다.</p>
+    </div>
+    <div class="sheet-f">
+      <button class="btn btn-primary" data-close="itemOv">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============================ 작업자 관리 (추가·수정·삭제) ============================ -->
 <div class="ov hidden" id="workerOv">
   <div class="sheet">
@@ -1943,6 +1991,31 @@ a.telbtn .ic{width:13px;height:13px}
       holdReasons: HOLD_REASONS.slice()
     };
   }
+  /* ------------------------------------------------------------ 작업 구분 (2026-12-08)
+     설비 수리(기본) · 현장 보수공사 · 현장공사 — 보고서 제목과 증상 목록이 함께 바뀐다. */
+  var WORK_KINDS = ['설비 수리', '현장 보수공사', '현장공사'];
+  var WORK_SYMPTOMS = ['바닥·시멘트 파손', '누수·방수', '벽체·타일 보수', '배관·배수',
+                       '전기·조명', '도색·마감', '출입문·셔터'];
+  function workKindOf(r) {
+    var k = r && r.workKind;
+    return WORK_KINDS.indexOf(k) >= 0 ? k : WORK_KINDS[0];
+  }
+  function reportTitleOf(r) {
+    var k = workKindOf(r);
+    return k === WORK_KINDS[0] ? '설비 수리보고서' : k + ' 보고서';
+  }
+  /* 작업 구분이 현장 보수·공사면 공사 증상도 함께 고를 수 있다 */
+  function symptomPickList(equip, extra) {
+    var list = symptomList(equip, extra);
+    if (workKindOf(form) !== WORK_KINDS[0]) {
+      WORK_SYMPTOMS.forEach(function (s) { if (list.indexOf(s) < 0) list.push(s); });
+    }
+    /* [항목 삭제]로 지운 증상은 빼되, 이 기록에 이미 적힌 증상은 그대로 보여 준다 */
+    var keep = (extra || []).slice();
+    var hid = (DB && DB.hiddenItems && DB.hiddenItems.symptom) || [];
+    return list.filter(function (s) { return keep.indexOf(s) >= 0 || hid.indexOf(s) < 0; });
+  }
+
   function normalizeRecord(r) {
     r = r || {};
     r.status = STATUSES.indexOf(r.status) >= 0 ? r.status : '완료';
@@ -1956,6 +2029,7 @@ a.telbtn .ic{width:13px;height:13px}
     r.vendor = r.vendor || ''; r.replaced = r.replaced || ''; r.costMemo = r.costMemo || '';
     r.cost = Number(r.cost) || 0;
     r.worker = r.worker || '';
+    r.workKind = WORK_KINDS.indexOf(r.workKind) >= 0 ? r.workKind : WORK_KINDS[0];
     /* 원인 분류 · 수리 구분 · 정산 상태 · 미완료 사유 · 보증기간 */
     r.cause = CAUSES.indexOf(r.cause) >= 0 ? r.cause : '';
     r.repairType = REPAIR_TYPES.indexOf(r.repairType) >= 0 ? r.repairType : '';
@@ -2195,7 +2269,8 @@ a.telbtn .ic{width:13px;height:13px}
         warrantyMonths: Number(rec.warrantyMonths) || 0, warrantyUntil: rec.warrantyUntil || '',
         priority: PRIORITIES.indexOf(rec.priority) >= 0 ? rec.priority : '보통',
         followUp: !!rec.followUp, followMemo: rec.followMemo || '', followUntil: rec.followUntil || '',
-        worker: rec.worker || ''
+        worker: rec.worker || '',
+        workKind: WORK_KINDS.indexOf(rec.workKind) >= 0 ? rec.workKind : WORK_KINDS[0]
       };
     }
     return {
@@ -2206,7 +2281,8 @@ a.telbtn .ic{width:13px;height:13px}
       cause: '', repairType: '', settle: '해당없음', holdReason: '', dueDate: '',
       warrantyMonths: 0, warrantyUntil: '', priority: '보통',
       followUp: false, followMemo: '', followUntil: '',
-      worker: (DB && DB.settings && DB.settings.worker) || DEFAULT_WORKER
+      worker: (DB && DB.settings && DB.settings.worker) || DEFAULT_WORKER,
+      workKind: WORK_KINDS[0],
     };
   }
 
@@ -2216,7 +2292,8 @@ a.telbtn .ic{width:13px;height:13px}
       var on = form.equip === name;
       return '<button type="button" class="pick' + (on ? ' on' : '') + '" data-pick="equip" data-val="' + esc(name) + '">' +
         esc(name) + '</button>';
-    }).join('') + '<button type="button" class="pick add" data-pick="equipAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>설비 추가</button>';
+    }).join('') + '<button type="button" class="pick add" data-pick="equipAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>설비 추가</button>' +
+      '<button type="button" class="pick" data-equipadmin="1"><svg class="ic ic-sm"><use href="#i-edit"/></svg>설비 관리</button>';
     $('#equipCount').textContent = DB.equipments.length + '개 설비';
 
     $('#statusPicks').innerHTML = STATUSES.map(function (s) {
@@ -2225,16 +2302,18 @@ a.telbtn .ic{width:13px;height:13px}
     }).join('');
 
     /* 이 설비의 기본 증상 → 이 설비에서 직접입력한 증상 → 마지막에 [+ 직접입력] */
-    $('#symptomPicks').innerHTML = symptomList(form.equip, form.symptoms).map(function (s) {
+    $('#symptomPicks').innerHTML = symptomPickList(form.equip, form.symptoms).map(function (s) {
       var on = form.symptoms.indexOf(s) >= 0;
       return '<button type="button" class="pick' + (on ? ' on' : '') + '" data-pick="symptom" data-val="' + esc(s) + '">' + esc(s) + '</button>';
-    }).join('') + '<button type="button" class="pick add" data-pick="symptomAdd">➕ 직접입력</button>';
+    }).join('') + '<button type="button" class="pick add" data-pick="symptomAdd">➕ 직접입력</button>' +
+      '<button type="button" class="pick" data-itemadmin="symptom">항목 삭제</button>';
 
     /* 기본 조치 → 직접입력한 조치 → 마지막에 [+ 직접입력] */
     $('#actionPicks').innerHTML = actionList(form.actions).map(function (s) {
       var on = form.actions.indexOf(s) >= 0;
       return '<button type="button" class="pick' + (on ? ' on' : '') + '" data-pick="action" data-val="' + esc(s) + '">' + esc(s) + '</button>';
-    }).join('') + '<button type="button" class="pick add" data-pick="actionAdd">➕ 직접입력</button>';
+    }).join('') + '<button type="button" class="pick add" data-pick="actionAdd">➕ 직접입력</button>' +
+      '<button type="button" class="pick" data-itemadmin="action">항목 삭제</button>';
 
     $('#resultPicks').innerHTML = RESULTS.map(function (s) {
       var on = form.result === s;
@@ -2252,6 +2331,10 @@ a.telbtn .ic{width:13px;height:13px}
 
   /* 원인 분류 · 수리 구분 · 정산 · 긴급도 · 작업자 · 업체 · 미완료 사유 */
   function renderFormExtras() {
+    $('#workKindPicks').innerHTML = WORK_KINDS.map(function (k) {
+      return '<button type="button" class="pick' + (workKindOf(form) === k ? ' on' : '') +
+        '" data-pick="workKind" data-val="' + esc(k) + '">' + esc(k) + '</button>';
+    }).join('');
     $('#causePicks').innerHTML = pickButtons('cause', CAUSES, form.cause);
     $('#repairTypePicks').innerHTML = pickButtons('repairType', REPAIR_TYPES, form.repairType);
     $('#settlePicks').innerHTML = pickButtons('settle', SETTLES, form.settle);
@@ -2260,23 +2343,20 @@ a.telbtn .ic{width:13px;height:13px}
         (form.priority === p ? ' on' : '') + '" data-pick="priority" data-val="' + esc(p) + '">' +
         esc(p) + '</button>';
     }).join('');
-    $('#workerPicks').innerHTML = (function () {
-      var ws = (DB.workers || DEFAULT_WORKERS).slice();
-      if (form.worker && ws.indexOf(form.worker) < 0) ws.unshift(form.worker);
-      return ws.map(function (w) {
-        return '<button type="button" class="pick' + (form.worker === w ? ' on' : '') +
-          '" data-pick="worker" data-val="' + esc(w) + '">' + esc(w) + '</button>';
-      }).join('');
-    })() + '<button type="button" class="pick add" data-workeradd="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg>작업자 추가</button>' +
+    $('#workerPicks').innerHTML = workerPickButtons() + '<button type="button" class="pick add" data-workeradd="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg>작업자 추가</button>' +
       '<button type="button" class="pick" data-workeradmin="1"><svg class="ic ic-sm"><use href="#i-edit"/></svg>작업자 관리</button>';
-    $('#vendorPicks').innerHTML = (DB.vendors || []).map(function (v) {
+    $('#vendorPicks').innerHTML = vendorSelfButton() + (DB.vendors || []).filter(function (v) {
+      return !isSelfVendor(v && v.name);            /* 고정 [자체 수리]와 겹치지 않게 */
+    }).map(function (v) {
       return '<button type="button" class="pick' + (form.vendor === v.name ? ' on' : '') +
         '" data-pick="vendor" data-val="' + esc(v.name) + '">' + esc(v.name) + '</button>';
     }).join('') + '<button type="button" class="pick add" data-vendoradd="1"><svg class="ic ic-sm"><use href="#i-plus"/></svg>업체 추가</button>';
-    $('#holdPicks').innerHTML = (DB.holdReasons || HOLD_REASONS).map(function (h) {
+    $('#holdPicks').innerHTML = holdListFor().map(function (h) {
       return '<button type="button" class="pick' + (form.holdReason === h ? ' on' : '') +
         '" data-pick="hold" data-val="' + esc(h) + '">' + esc(h) + '</button>';
-    }).join('') + '<button type="button" class="pick add" data-pick="holdAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>직접입력</button>';
+    }).join('') + '<button type="button" class="pick add" data-pick="holdAdd"><svg class="ic ic-sm"><use href="#i-plus"/></svg>직접입력</button>' +
+      '<button type="button" class="pick" data-itemadmin="hold">항목 삭제</button>';
+    applyVendorFold();
     $('#warrantyPicks').innerHTML =
       '<button type="button" class="pick' + (!form.warrantyMonths && !form.warrantyUntil ? ' on' : '') +
         '" data-pick="warranty" data-val="0">없음</button>' +
@@ -2295,6 +2375,78 @@ a.telbtn .ic{width:13px;height:13px}
       $('#followBox').querySelector('input[type=date]').value = form.followUntil || '';
       $('#followBox').querySelector('input[type=text]').value = form.followMemo || '';
     }
+  }
+
+  /* ------------------------------------------------------------ 자체 수리 (2026-12-08)
+     수리 업체 버튼 맨 앞의 고정 버튼. 업체 칸과 수리 구분을 함께 맞춘다. */
+  var SELF_VENDOR = '자체 수리';
+  function isSelfVendor(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim() === SELF_VENDOR;
+  }
+  function vendorSelfButton() {
+    return '<button type="button" class="pick' + (isSelfVendor(form.vendor) ? ' on' : '') +
+      '" data-pick="vendor" data-val="' + SELF_VENDOR + '"><svg class="ic ic-sm">' +
+      '<use href="#i-tool"/></svg>' + SELF_VENDOR + '</button>';
+  }
+  function pickSelfVendor() {
+    if (isSelfVendor(form.vendor)) {                 /* 한 번 더 누르면 업체 칸만 비운다 */
+      form.vendor = '';
+      var fi = $('#fVendor'); if (fi) fi.value = '';
+      toast('수리 업체를 비웠습니다');
+    } else {
+      form.vendor = SELF_VENDOR;
+      var fv = $('#fVendor'); if (fv) fv.value = SELF_VENDOR;
+      form.repairType = SELF_VENDOR;                 /* 수리 구분도 '자체 수리'로 */
+      toast('자체 수리로 두었습니다 — 수리 구분도 함께 맞췄습니다');
+    }
+    renderFormExtras();
+  }
+
+  /* ------------------------------------------------------------ 수리 업체 · 비용 접기/펼치기 (2026-12-08) */
+  var vendorFoldOpen = false, vendorFoldBound = false;
+  function vendorFoldSummary() {
+    var v = String(form.vendor == null ? '' : form.vendor).replace(/\s+/g, ' ').trim() || '업체 미정';
+    var c = Number(String(form.cost == null ? '' : form.cost).replace(/[^0-9]/g, '')) || 0;
+    return v + ' · ' + (c ? won(c) : '0원');
+  }
+  function applyVendorFold(open) {
+    if (typeof open === 'boolean') vendorFoldOpen = open;
+    var body = $('#vendorCardBody');
+    if (!body) return;
+    var head = body.previousElementSibling;
+    var sum = $('#vendorCardSum'), lbl = $('#vendorFoldLbl');
+    body.classList.toggle('hidden', !vendorFoldOpen);
+    if (sum) sum.textContent = vendorFoldSummary();
+    if (lbl) lbl.textContent = vendorFoldOpen ? '▴' : '▾';
+    if (head) {
+      head.setAttribute('aria-expanded', vendorFoldOpen ? 'true' : 'false');
+      head.style.cursor = 'pointer';
+      if (!vendorFoldBound) {
+        vendorFoldBound = true;
+        head.setAttribute('role', 'button');
+        head.setAttribute('tabindex', '0');
+        head.addEventListener('click', function (e) {
+          if (e.target.closest && e.target.closest('button,a,input,select,textarea')) return;
+          vendorFoldOpen = !vendorFoldOpen; applyVendorFold();
+        });
+        head.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault(); vendorFoldOpen = !vendorFoldOpen; applyVendorFold();
+          }
+        });
+      }
+    }
+  }
+  /* 수리 구분을 고르면 업체·비용 카드도 함께 여닫는다(외주 → 펼침, 자체 수리 → 접힘) */
+  function setVendorFoldByRepairType(kind) {
+    if (kind === '외주') { vendorFoldOpen = true; applyVendorFold(); return; }
+    if (kind === '자체 수리') { vendorFoldOpen = false; applyVendorFold(); return; }
+  }
+  /* 불러온 기록 — 외주이거나 업체·비용이 적혀 있으면 펼쳐서 시작한다 */
+  function vendorFoldForForm() {
+    if (!form || !form.id) return false;
+    var cost = Number(String(form.cost == null ? '' : form.cost).replace(/[^0-9]/g, '')) || 0;
+    return form.repairType === '외주' || !!String(form.vendor || '').trim() || cost > 0;
   }
 
   function updateHoldUI() {
@@ -2352,7 +2504,7 @@ a.telbtn .ic{width:13px;height:13px}
   function pickEquip(name) {
     form.equip = name;
     /* 설비를 바꾸면 그 설비 증상 목록에 없는 선택은 정리한다(표시가 꼬이지 않게) */
-    var allowed = symptomList(name, []);
+    var allowed = symptomPickList(name, []);
     var dropped = form.symptoms.filter(function (s) { return allowed.indexOf(s) < 0; });
     if (dropped.length) {
       form.symptoms = form.symptoms.filter(function (s) { return allowed.indexOf(s) >= 0; });
@@ -2375,7 +2527,7 @@ a.telbtn .ic{width:13px;height:13px}
       ? DB.customSymptomsByEquip : {};
     var bucket = Array.isArray(DB.customSymptomsByEquip[key]) ? DB.customSymptomsByEquip[key]
       : (DB.customSymptomsByEquip[key] = []);
-    var known = symptomList(form.equip, []).indexOf(name) >= 0 || LEGACY_SYMPTOMS.indexOf(name) >= 0;
+    var known = symptomPickList(form.equip, []).indexOf(name) >= 0 || LEGACY_SYMPTOMS.indexOf(name) >= 0;
     if (!known && bucket.indexOf(name) < 0) { bucket.push(name); persist(true); }
     /* 지금 작성 중인 기록에도 바로 선택해 둔다 */
     if (form.symptoms.indexOf(name) < 0) form.symptoms.push(name);
@@ -2394,8 +2546,21 @@ a.telbtn .ic{width:13px;height:13px}
     customActionsList().forEach(put);
     /* 불러온 기록·서버 기록에만 있는 조치도 빠짐없이 선택 상태로 보이게 */
     (extra || []).forEach(put);
-    return list;
+    /* [항목 삭제]로 지운 조치는 빼되, 이 기록에 적힌 조치는 그대로 */
+    var keep = (extra || []).slice();
+    var hid = (DB && DB.hiddenItems && DB.hiddenItems.action) || [];
+    return list.filter(function (s) { return keep.indexOf(s) >= 0 || hid.indexOf(s) < 0; });
   }
+  /* 미완료 사유 목록 — 지운 항목은 빼고, 지금 고른 사유는 그대로 보여 준다 */
+  function holdListFor() {
+    var all = (DB.holdReasons || HOLD_REASONS).slice();
+    if (form && form.holdReason && all.indexOf(form.holdReason) < 0) all.push(form.holdReason);
+    var hid = (DB && DB.hiddenItems && DB.hiddenItems.hold) || [];
+    return all.filter(function (h) {
+      return (form && h === form.holdReason) || hid.indexOf(h) < 0;
+    });
+  }
+
   function actionAddOpen() { return !$('#actionAddRow').classList.contains('hidden'); }
   function setActionAdd(open) {
     $('#actionAddRow').classList.toggle('hidden', !open);
@@ -2491,6 +2656,7 @@ a.telbtn .ic{width:13px;height:13px}
   }
 
   function fillForm() {
+    vendorFoldOpen = vendorFoldForForm();
     $('#fDate').value = form.date;
     $('#fSymptomMemo').value = form.symptomMemo;
     $('#fActionMemo').value = form.actionMemo;
@@ -2806,7 +2972,8 @@ a.telbtn .ic{width:13px;height:13px}
         '<span class="sp">' +
           (r.priority === '긴급' ? '<span class="badge fill"><span><span class="i-hide">🔴</span> 긴급</span></span>' : '') +
           '<span class="badge st ' + STATUS_CLASS[st] + '">' + st + '</span>' +
-          '<span class="badge ' + (RESULT_BADGE[r.result] || '') + '">' + esc(r.result || '') + '</span></span>' +
+          '<span class="badge ' + (RESULT_BADGE[r.result] || '') + '">' + esc(r.result || '') + '</span>' +
+          (workKindOf(r) !== WORK_KINDS[0] ? '<span class="badge blue">' + esc(workKindOf(r)) + '</span>' : '') + '</span>' +
       '</div>' +
       '<div class="rc-sym">' + (r.symptoms || []).map(function (s) { return '<span class="tag-s">' + esc(s) + '</span>'; }).join('') + '</div>' +
       (r.actionMemo || (r.actions || []).length
@@ -2814,7 +2981,7 @@ a.telbtn .ic{width:13px;height:13px}
       (parts ? '<div class="rc-line"><b>부품</b>' + esc(parts) + '</div>' : '') +
       (tags ? '<div class="rc-tags">' + tags + '</div>' : '') +
       '<div class="rc-meta"><span>' + esc(r.id) + '</span>' +
-        (r.worker ? '<span>· ' + esc(r.worker) + '</span>' : '') +
+        (workerText(r.worker) ? '<span>· ' + esc(workerText(r.worker)) + '</span>' : '') +
         (r.vendor ? '<span>· ' + esc(r.vendor) + '</span>' : '') +
         (Number(r.cost) ? '<span>· ' + won(r.cost) + '</span>' : '') +
         '<button type="button" class="mini" data-copy="' + esc(r.id) + '"><svg class="ic"><use href="#i-copy"/></svg>이 내용으로 새로 작성</button></div>' +
@@ -3160,7 +3327,8 @@ a.telbtn .ic{width:13px;height:13px}
       priority: PRIORITIES.indexOf(form.priority) >= 0 ? form.priority : '보통',
       followUp: !!form.followUp, followMemo: form.followUp ? (form.followMemo || '') : '',
       followUntil: form.followUp ? (form.followUntil || '') : '',
-      worker: form.worker || DB.settings.worker || '',
+      worker: joinWorkers(workerNames(form.worker)),
+      workKind: WORK_KINDS.indexOf(form.workKind) >= 0 ? form.workKind : WORK_KINDS[0],
       photos: form.photos.map(function (p) {
         return { id: p.id, name: p.name, role: p.role, thumb: p.thumb, url: p.url || '', drive: !!p.url };
       }),
@@ -3504,6 +3672,8 @@ a.telbtn .ic{width:13px;height:13px}
         '<dt>정산</dt><dd>' + (r.settle && r.settle !== '해당없음'
           ? '<span class="badge ' + (SETTLE_BADGE[r.settle] || 'local') + '">' + esc(r.settle) + '</span>'
           : '<span class="hint">해당없음</span>') + '</dd>' +
+        (workKindOf(r) !== WORK_KINDS[0]
+          ? '<dt>작업 구분</dt><dd><span class="badge blue">' + esc(workKindOf(r)) + '</span></dd>' : '') +
         '<dt>수리 업체</dt><dd>' + esc(r.vendor || '-') +
           (vd && vd.phone ? ' <a class="btn btn-sm btn-ok telbtn" href="' + esc(telHref(vd.phone)) + '"><svg class="ic"><use href="#i-phone"/></svg>' + esc(vd.contact || vd.phone) + '</a>' : '') +
           (vd && vd.memo ? '<div class="hint" style="margin-top:3px">' + esc(vd.memo) + '</div>' : '') + '</dd>' +
@@ -3513,7 +3683,7 @@ a.telbtn .ic{width:13px;height:13px}
         (st !== '완료' && (r.holdReason || r.dueDate)
           ? '<dt>미완료 사유</dt><dd>' + (r.holdReason ? esc(r.holdReason) : '-') +
             (r.dueDate ? ' <span class="tag-due"><svg class="ic"><use href="#i-calendar"/></svg>예정 ' + dshort(r.dueDate) + ' <b>' + ddayText(r.dueDate) + '</b></span>' : '') + '</dd>' : '') +
-        '<dt>작성</dt><dd>' + esc(r.worker || '-') + '</dd>' +
+        '<dt>작성</dt><dd>' + esc(workerText(r.worker) || '-') + '</dd>' +
         '<dt>등록</dt><dd>' + esc(r.createdAt || '') + (r.updatedAt !== r.createdAt ? ' (수정 ' + esc(r.updatedAt) + ')' : '') + '</dd>' +
       '</dl>' +
       (r.followUp
@@ -3767,6 +3937,281 @@ a.telbtn .ic{width:13px;height:13px}
     persist(); renderVendorsTab(); renderVendors(); renderPicks();
     toast('업체를 지웠습니다 — ' + v.name);
   }
+  /* ------------------------------------------------------------ 작업자 여러 명 (2026-12-08)
+     form.worker 는 지금까지처럼 문자열 하나다 — "갈민기, 이영기".
+     쉼표 말고 지난 기록의 가운뎃점(·)·빗금(/)도 같은 구분자로 읽는다. */
+  var WORKER_SPLIT = /[,，、·ㆍ\/\n]+/;
+  function workerClean(s) { return String(s == null ? '' : s).replace(/[ \t]+/g, ' ').trim(); }
+  function workerNames(v) {
+    var out = [];
+    String(v == null ? '' : v).split(WORKER_SPLIT).forEach(function (part) {
+      workerClean(part).split(/ {2,}/).forEach(function (s) {     /* 빈칸으로만 이은 옛 기록도 나눈다 */
+        s = workerClean(s);
+        if (s && out.indexOf(s) < 0) out.push(s);
+      });
+    });
+    return out;
+  }
+  function joinWorkers(list) { return workerNames((list || []).join(', ')).join(', '); }
+  function workerText(v) { return workerNames(v).join(', '); }
+  function hasWorker(v, w) { return workerNames(v).indexOf(w) >= 0; }
+  function toggleWorker(v, w) {
+    var names = workerNames(v);
+    var i = names.indexOf(w);
+    if (i >= 0) names.splice(i, 1); else names.push(w);
+    return joinWorkers(names);
+  }
+  function addWorkerTo(v, w) {
+    var names = workerNames(v);
+    if (names.indexOf(w) < 0) names.push(w);
+    return joinWorkers(names);
+  }
+  function removeWorkerFrom(v, w) {
+    return joinWorkers(workerNames(v).filter(function (x) { return x !== w; }));
+  }
+  function renameWorkerIn(v, old, name) {
+    return joinWorkers(workerNames(v).map(function (x) { return x === old ? name : x; }));
+  }
+  /* 작성 화면의 작업자 버튼 — 목록 밖의 이름은 앞쪽 임시 칩으로 */
+  function workerPickButtons() {
+    var names = workerNames(form.worker);
+    var list = (DB.workers || DEFAULT_WORKERS).slice();
+    var extra = names.filter(function (w) { return list.indexOf(w) < 0; });
+    return extra.concat(list).map(function (w) {
+      var on = names.indexOf(w) >= 0;
+      return '<button type="button" class="pick' + (on ? ' on' : '') +
+        '" data-pick="worker" data-val="' + esc(w) + '">' + esc(w) + '</button>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------ 설비 관리 (추가·이름 수정·삭제) */
+  var equipEditName = null, equipDelAsk = null, equipModalBound = false;
+  function openEquips(focusAdd) {
+    equipEditName = null; equipDelAsk = null;
+    var inp = $('#eqmName'); if (inp) inp.value = '';
+    renderEquipMgmtList();
+    $('#equipMgmtOv').classList.remove('hidden');
+    bindEquipModal();
+    if (focusAdd) setTimeout(function () { var el = $('#eqmName'); if (el) el.focus(); }, 120);
+  }
+  function bindEquipModal() {
+    if (equipModalBound) return;
+    equipModalBound = true;
+    $('#btnEquipMgmtSave').addEventListener('click', equipMgmtSave);
+    $('#btnEquipMgmtCancel').addEventListener('click', function () {
+      equipEditName = null;
+      var el = $('#eqmName'); if (el) el.value = '';
+      renderEquipMgmtList();
+    });
+    $('#eqmName').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); equipMgmtSave(); }
+    });
+  }
+  function equipUseCount(name) {
+    return (DB.records || []).filter(function (r) { return r && r.equip === name; }).length;
+  }
+  function equipPeriCount(name) {
+    return (DB.periodic || []).filter(function (p) { return p && p.equip === name; }).length;
+  }
+  function renderEquipMgmtList() {
+    var box = $('#equipMgmtList'); if (!box) return;
+    var es = DB.equipments || [];
+    box.innerHTML = es.length ? es.map(function (w) {
+      if (equipDelAsk === w) {
+        return '<div class="qrow">' +
+          '<span class="g"><b>' + esc(w) + '</b> 설비를 목록에서 지울까요?<br>' +
+            '<span class="t">지난 수리 기록에 적힌 설비 이름은 그대로 남습니다.</span></span>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-eqmdyes="' + esc(w) + '">' +
+            '<svg class="ic"><use href="#i-trash"/></svg>지우기</button>' +
+          '<button type="button" class="btn btn-sm" data-eqmdelno="1">취소</button></div>';
+      }
+      var n = equipUseCount(w), pn = equipPeriCount(w);
+      return '<div class="qrow">' +
+        '<span class="g"><b>' + esc(w) + '</b>' +
+          (form && form.equip === w ? ' <span class="badge ok">작성 중</span>' : '') +
+          '<br><span class="t">' + (n ? '수리 기록 ' + n + '건' : '기록 없음') +
+          (pn ? ' · 정기점검 ' + pn + '개' : '') + '</span></span>' +
+        '<button type="button" class="btn btn-sm btn-soft" data-eqmedit="' + esc(w) + '">' +
+          '<svg class="ic"><use href="#i-edit"/></svg>수정</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-eqmdel="' + esc(w) + '">' +
+          '<svg class="ic"><use href="#i-trash"/></svg>삭제</button></div>';
+    }).join('') : '<div class="qrow"><span class="badge local">없음</span>' +
+      '<span class="g">등록된 설비가 없습니다 — 아래에서 추가하세요.</span></div>';
+    var lab = $('#equipEditLabel');
+    if (lab) lab.textContent = equipEditName ? '설비 / 구역 이름 수정' : '설비 / 구역 추가';
+    var cancel = $('#btnEquipMgmtCancel');
+    if (cancel) cancel.classList.toggle('hidden', !equipEditName);
+    var hint = $('#equipMgmtHint');
+    if (hint) hint.textContent = equipEditName
+      ? '이름을 고치면 지난 수리 기록·정기점검·부품·설비 메모의 이름도 함께 바뀝니다.'
+      : '추가한 설비는 작성 화면·이력 필터·정기점검에 바로 나옵니다. 지운 설비의 지난 기록은 그대로 남습니다.';
+  }
+  function cleanEquipName(v) {
+    return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  }
+  /* 이름이 바뀌면 그 설비를 가리키던 곳을 모두 따라 바꾼다 */
+  function renameEquipEverywhere(oldName, name) {
+    DB.equipments = (DB.equipments || []).map(function (x) { return x === oldName ? name : x; });
+    (DB.records || []).forEach(function (r) { if (r && r.equip === oldName) r.equip = name; });
+    (DB.periodic || []).forEach(function (p) { if (p && p.equip === oldName) p.equip = name; });
+    (DB.spareParts || []).forEach(function (p) { if (p && p.equip === oldName) p.equip = name; });
+    if (DB.equipNotes && Object.prototype.hasOwnProperty.call(DB.equipNotes, oldName)) {
+      DB.equipNotes[name] = DB.equipNotes[oldName];
+      delete DB.equipNotes[oldName];
+    }
+    [DB.customSymptomsByEquip, DB.symptomsByEquip].forEach(function (map) {
+      if (!map || typeof map !== 'object') return;
+      if (Object.prototype.hasOwnProperty.call(map, oldName)) {
+        map[name] = map[oldName];
+        delete map[oldName];
+      }
+    });
+    if (form && form.equip === oldName) form.equip = name;
+    if (eqSel === oldName) eqSel = name;
+  }
+  function equipMgmtSave() {
+    var el = $('#eqmName');
+    var name = cleanEquipName(el && el.value);
+    if (!name) { toast('설비 / 구역 이름을 넣어 주세요'); if (el) el.focus(); return; }
+    DB.equipments = DB.equipments || [];
+    if (equipEditName) {                        /* 이름 수정 — 기록의 이름도 함께 */
+      var old = equipEditName;
+      if (old === name) { toast('이름이 같습니다'); if (el) el.focus(); return; }
+      var dup = DB.equipments.filter(function (x) {
+        return x !== old && x.toLowerCase() === name.toLowerCase();
+      });
+      if (dup.length) { toast('이미 있는 설비입니다 — ' + dup[0]); if (el) el.focus(); return; }
+      renameEquipEverywhere(old, name);
+      equipEditName = null;
+      if (el) el.value = '';
+      persist(); renderEquipMgmtList(); renderPicks();
+      if (typeof renderEquipAdmin === 'function') renderEquipAdmin();
+      if (!$('#tabHistory').classList.contains('hidden') && typeof renderHistory === 'function') renderHistory();
+      if (!$('#tabPeriodic').classList.contains('hidden') && typeof renderPeriodic === 'function') renderPeriodic();
+      toast('설비 이름을 고쳤습니다 — ' + old + ' → ' + name + ' (기록·점검 이름도 함께)');
+      return;
+    }
+    var have = DB.equipments.filter(function (x) { return x.toLowerCase() === name.toLowerCase(); })[0];
+    if (have) { name = have; } else { DB.equipments.push(name); persist(); }
+    if (form) form.equip = name;                /* 새로 넣은 설비를 바로 선택 */
+    eqSel = name;
+    if (el) el.value = '';
+    renderEquipMgmtList(); renderPicks();
+    if (typeof renderEquipAdmin === 'function') renderEquipAdmin();
+    toast((have ? '이미 있는 설비를 골랐습니다 — ' : '설비를 추가했습니다 — ') + name);
+  }
+  function equipMgmtEdit(name) {
+    equipEditName = name; equipDelAsk = null;
+    renderEquipMgmtList();
+    var el = $('#eqmName'); if (!el) return;
+    el.value = name; el.focus();
+    try { el.setSelectionRange(name.length, name.length); } catch (e) {}
+  }
+  function equipMgmtDelete(name) {
+    DB.equipments = (DB.equipments || []).filter(function (x) { return x !== name; });
+    if (equipDelAsk === name) equipDelAsk = null;
+    if (equipEditName === name) {
+      equipEditName = null;
+      var el = $('#eqmName'); if (el) el.value = '';
+    }
+    if (form && form.equip === name) form.equip = '';   /* 고른 설비만 비운다 — 지난 기록은 그대로 */
+    if (eqSel === name) eqSel = DB.equipments[0] || '';
+    persist(); renderEquipMgmtList(); renderPicks();
+    if (typeof renderEquipAdmin === 'function') renderEquipAdmin();
+    toast(name + ' 설비를 목록에서 지웠습니다 — 지난 기록은 그대로');
+  }
+
+  /* ------------------------------------------------------------ 항목 삭제 (증상·조치·미완료 사유) */
+  var itemKind = null, itemDelAsk = null, itemModalBound = false;
+  /* 증상 묶음 키 — 현장용은 symptomGroup, 판매본은 symptomKey 를 쓴다 */
+  function itemSymKey(equip) {
+    if (typeof symptomGroup === 'function') return symptomGroup(equip);
+    if (typeof symptomKey === 'function') return symptomKey(equip);
+    return String(equip == null ? '' : equip).replace(/\s+/g, ' ').trim();
+  }
+  function itemTitleOf(kind) {
+    return kind === 'symptom' ? '고장 증상 항목' : kind === 'action' ? '조치 내역 항목' : '미완료 사유 항목';
+  }
+  function itemItems(kind) {
+    if (kind === 'symptom') return symptomPickList(form.equip, form.symptoms);
+    if (kind === 'action') return actionList(form.actions);
+    return holdListFor();
+  }
+  function itemIsCustom(kind, name) {
+    if (kind === 'symptom') {
+      var key = itemSymKey(form.equip);
+      return (((DB.customSymptomsByEquip || {})[key]) || []).indexOf(name) >= 0;
+    }
+    if (kind === 'action') return customActionsList().indexOf(name) >= 0;
+    return false;                                   /* 미완료 사유는 기본 목록도 숨김으로 뺀다 */
+  }
+  function hideItem(kind, name) {
+    DB.hiddenItems = (DB.hiddenItems && typeof DB.hiddenItems === 'object') ? DB.hiddenItems : {};
+    var arr = Array.isArray(DB.hiddenItems[kind]) ? DB.hiddenItems[kind] : (DB.hiddenItems[kind] = []);
+    if (arr.indexOf(name) < 0) arr.push(name);
+  }
+  function openItems(kind) {
+    itemKind = kind; itemDelAsk = null;
+    renderItemList();
+    $('#itemOv').classList.remove('hidden');
+    bindItemModal();
+  }
+  function bindItemModal() {
+    if (itemModalBound) return;
+    itemModalBound = true;
+  }
+  function renderItemList() {
+    var box = $('#itemList'); if (!box) return;
+    var list = itemItems(itemKind);
+    box.innerHTML = list.length ? list.map(function (name) {
+      if (itemDelAsk === name) {
+        return '<div class="qrow">' +
+          '<span class="g"><b>' + esc(name) + '</b> 항목을 지울까요?<br>' +
+            '<span class="t">지난 수리 기록에 적힌 내용은 그대로 남습니다.</span></span>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-itemdelyes="' + esc(name) + '">' +
+            '<svg class="ic"><use href="#i-trash"/></svg>지우기</button>' +
+          '<button type="button" class="btn btn-sm" data-itemdelno="1">취소</button></div>';
+      }
+      return '<div class="qrow">' +
+        '<span class="g"><b>' + esc(name) + '</b>' +
+          (itemIsCustom(itemKind, name) ? ' <span class="badge blue">직접입력</span>' : '') +
+          '</span>' +
+        '<button type="button" class="btn btn-sm btn-danger" data-itemdel="' + esc(name) + '">' +
+          '<svg class="ic"><use href="#i-trash"/></svg>지우기</button></div>';
+    }).join('') : '<div class="qrow"><span class="badge local">없음</span>' +
+      '<span class="g">지울 항목이 없습니다.</span></div>';
+    var t = $('#itemTitle');
+    if (t) t.textContent = itemTitleOf(itemKind);
+    var h = $('#itemHint');
+    if (h) h.textContent = itemKind === 'symptom'
+      ? '지금 고른 설비(' + (form.equip || '설비 선택 전') + ')의 증상 목록입니다. 지운 증상은 선택 버튼에서만 빠지고 지난 기록은 그대로입니다.'
+      : '지운 항목은 선택 버튼에서만 빠지고, 지난 수리 기록에 적힌 내용은 그대로 남습니다.';
+  }
+  function itemDelete(kind, name) {
+    if (kind === 'symptom') {
+      var key = itemSymKey(form.equip);
+      var custom = ((DB.customSymptomsByEquip || {})[key]) || [];
+      DB.customSymptomsByEquip = DB.customSymptomsByEquip || {};
+      if (custom.indexOf(name) >= 0) {
+        DB.customSymptomsByEquip[key] = custom.filter(function (x) { return x !== name; });
+      } else {
+        hideItem('symptom', name);
+      }
+      form.symptoms = (form.symptoms || []).filter(function (s) { return s !== name; });
+    } else if (kind === 'action') {
+      var cs = customActionsList();
+      if (cs.indexOf(name) >= 0) DB.customActions = cs.filter(function (x) { return x !== name; });
+      else { hideItem('action', name); }
+      form.actions = (form.actions || []).filter(function (s) { return s !== name; });
+    } else {
+      hideItem('hold', name);
+      if (form.holdReason === name) form.holdReason = '';
+    }
+    itemKind = kind; itemDelAsk = null;
+    persist(); renderItemList(); renderPicks();
+    toast('"' + name + '" 항목을 목록에서 지웠습니다 — 지난 기록은 그대로');
+  }
+
   /* ------------------------------------------------------------ 작업자 관리 (추가·수정·삭제) */
   var workerEditName = null, workerDelAsk = null, workerModalBound = false;
   function openWorkers(focusAdd) {
@@ -3792,7 +4237,7 @@ a.telbtn .ic{width:13px;height:13px}
     });
   }
   function workerUseCount(name) {
-    return (DB.records || []).filter(function (r) { return r && r.worker === name; }).length;
+    return (DB.records || []).filter(function (r) { return r && hasWorker(r.worker, name); }).length;
   }
   function renderWorkerList() {
     var box = $('#workerList'); if (!box) return;
@@ -3809,7 +4254,7 @@ a.telbtn .ic{width:13px;height:13px}
       var n = workerUseCount(w);
       return '<div class="qrow">' +
         '<span class="g"><b>' + esc(w) + '</b>' +
-          (form && form.worker === w ? ' <span class="badge ok">작성 중</span>' : '') +
+          (form && hasWorker(form.worker, w) ? ' <span class="badge ok">작성 중</span>' : '') +
           '<br><span class="t">' + (n ? '수리 기록 ' + n + '건' : '기록 없음') + '</span></span>' +
         '<button type="button" class="btn btn-sm btn-soft" data-wkedit="' + esc(w) + '">' +
           '<svg class="ic"><use href="#i-edit"/></svg>수정</button>' +
@@ -3842,7 +4287,7 @@ a.telbtn .ic{width:13px;height:13px}
       });
       if (dup.length) { toast('이미 있는 작업자입니다 — ' + dup[0]); if (el) el.focus(); return; }
       DB.workers = DB.workers.map(function (w) { return w === old ? name : w; });
-      if (form && form.worker === old) form.worker = name;
+      if (form) form.worker = renameWorkerIn(form.worker, old, name);
       if (DB.settings && DB.settings.worker === old) DB.settings.worker = name;
       workerEditName = null;
       persist();
@@ -3854,7 +4299,7 @@ a.telbtn .ic{width:13px;height:13px}
     }
     var have = DB.workers.filter(function (w) { return w.toLowerCase() === name.toLowerCase(); })[0];
     if (have) { name = have; } else { DB.workers.push(name); persist(); }
-    if (form) form.worker = name;               /* 새로 넣은 작업자를 바로 선택 */
+    if (form) form.worker = addWorkerTo(form.worker, name);   /* 고른 작업자에 함께 넣는다(여러 명) */
     if (DB.settings) DB.settings.worker = name;
     if (el) el.value = '';
     renderWorkerList(); renderPicks();
@@ -3875,7 +4320,7 @@ a.telbtn .ic{width:13px;height:13px}
       workerEditName = null;
       var el = $('#wkName'); if (el) el.value = '';
     }
-    if (form && form.worker === name) form.worker = '';   /* 고른 작업자를 지우면 선택만 비운다 */
+    if (form) form.worker = removeWorkerFrom(form.worker, name);   /* 고른 목록에서 그 이름만 뺀다 */
     if (DB.settings && DB.settings.worker === name) DB.settings.worker = DB.workers[0] || '';
     persist(); renderWorkerList(); renderPicks();
     if (typeof renderWorkerAdmin === 'function') renderWorkerAdmin();
@@ -3983,7 +4428,7 @@ a.telbtn .ic{width:13px;height:13px}
   function reportHead(r, pageNo, totalPages) {
     return '<table class="rp-head"><tr>' +
         '<td class="rp-logo"><img src="data:image/png;base64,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" alt="태극당"></td>' +
-        '<td class="rp-title">설비 수리보고서</td>' +
+        '<td class="rp-title">' + esc(reportTitleOf(r)) + '</td>' +
         '<td class="rp-sign"><table>' +
           '<tr><td class="gbn" rowspan="2">결<br>재</td>' +
               '<td class="name" style="background:#dce6f2">작성</td><td class="name" style="background:#dce6f2">승인</td></tr>' +
@@ -4037,7 +4482,7 @@ a.telbtn .ic{width:13px;height:13px}
       '<table class="rp-tbl">' +
         '<colgroup><col style="width:18mm"><col><col style="width:20mm"><col style="width:34mm"></colgroup>' +
         '<tr><th>설비명</th><td>' + esc(r.equip) + '</td><th>수리 일자</th><td>' + dstr(r.date) + '</td></tr>' +
-        '<tr><th>작성</th><td>태극당 광주공장 생산본부' + (r.worker ? ' · ' + esc(r.worker) : '') + '</td><th>진행 상태</th><td>' + st +
+        '<tr><th>작성</th><td>태극당 광주공장 생산본부' + (workerText(r.worker) ? ' · ' + esc(workerText(r.worker)) : '') + '</td><th>진행 상태</th><td>' + st +
           (r.priority === '긴급' ? ' · 긴급' : '') + '</td></tr>' +
         '<tr><th>수리 업체</th><td>' + esc(r.vendor || '-') + '</td><th>비용</th><td>' + won(r.cost) + '</td></tr>' +
         '<tr><th>원인 분류</th><td>' + esc(r.cause || '-') + ' / ' + esc(r.repairType || '-') + '</td><th>정산</th><td>' + esc(r.settle || '해당없음') + '</td></tr>' +
@@ -4121,7 +4566,8 @@ a.telbtn .ic{width:13px;height:13px}
     reportId = id;
     $('#rpScale').innerHTML = buildReport(r);
     var pages = $$('.rp-sheet', $('#rpScale')).length;
-    $('#rpTitle').textContent = r.equip + ' 수리보고서';
+    $('#rpTitle').textContent = r.equip + ' ' +
+      (workKindOf(r) === WORK_KINDS[0] ? '수리보고서' : reportTitleOf(r));
     $('#rpSub').textContent = r.id + ' · ' + dstr(r.date) + ' · A4 ' + pages + '쪽' +
       (pages > 1 ? ' (사진이 많아 2쪽으로 나눠 실었습니다)' : '');
     $('#reportOv').classList.remove('hidden');
@@ -4374,7 +4820,8 @@ a.telbtn .ic{width:13px;height:13px}
   /* 보고서 '작성' 칸 — 판매용은 설정한 회사명·부서명, 현장 배포본은 생산본부 */
   function xlsxAuthorLine(worker) {
     var base = (typeof companyLine === 'function') ? companyLine() : '생산본부';
-    return base + (worker ? ' · ' + worker : '');
+    var who = workerText(worker);
+    return base + (who ? ' · ' + who : '');
   }
   function safeFile(s) { return String(s == null ? '' : s).replace(/[\\/:*?"<>|\s]/g, ''); }
   function reportFileName(r) {
@@ -4396,7 +4843,7 @@ a.telbtn .ic{width:13px;height:13px}
     var sh = new XSheet('수리보고서', W);
     var put = sh.put;
 
-    put(1, 1, '설비 수리보고서', XS.ttl, 12); sh.heights[1] = 30;
+    put(1, 1, reportTitleOf(r), XS.ttl, 12); sh.heights[1] = 30;
     put(2, 1, xlsxBrandLine(), XS.sub, 6);
     put(2, 7, '기록번호', XS.th, 1); put(2, 8, r.id, XS.norm, 5); sh.heights[2] = 20;
 
@@ -4614,7 +5061,8 @@ a.telbtn .ic{width:13px;height:13px}
       if (!r) return;
       xlsxPrev = { kind: 'report', id: id };
       $('#xpTitle').textContent = '엑셀 보고서 미리보기 — ' + r.id;
-      $('#xpSum').innerHTML = xpChip('설비', r.equip || '-') + xpChip('수리일', dstr(r.date)) +
+      $('#xpSum').innerHTML = xpChip('설비', r.equip || '-') + xpChip('구분', workKindOf(r)) +
+        xpChip('수리일', dstr(r.date)) +
         xpChip('상태', statusOf(r)) + xpChip('비용', won(r.cost)) + xpChip('파일', reportFileName(r));
       $('#xpBody').innerHTML = reportPreviewHtml(r);
       $('#xpHint').textContent = '내려받는 .xlsx 파일에 위 내용이 엑셀 표(12열·A4 세로)로 들어갑니다. 휴대폰 엑셀·구글 시트·PC 엑셀에서 열립니다.';
@@ -4671,7 +5119,7 @@ a.telbtn .ic{width:13px;height:13px}
     $('#settingsOv').classList.remove('hidden');
   }
   function saveSettings() {
-    DB.settings.worker = $('#setWorker').value.trim() || DEFAULT_WORKER;
+    DB.settings.worker = joinWorkers(workerNames($('#setWorker').value)) || DEFAULT_WORKER;
     DB.settings.syncUrl = $('#setSyncUrl').value.trim();
     DB.settings.folderId = $('#setFolder').value.trim();
     persist(); updateBadges(); updateAppInfo(); renderQueue();
@@ -5087,7 +5535,7 @@ a.telbtn .ic{width:13px;height:13px}
   /* ------------------------------------------------------------ 이벤트 */
   function bind() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-pick],[data-quick],[data-tab],[data-eq],[data-hst],[data-heq],[data-period],[data-peq],[data-rec],[data-close],[data-openrec],[data-editrec],[data-done],[data-new],[data-setstatus],[data-partrm],[data-photorm],[data-roletoggle],[data-retryq],[data-periadd],[data-periedit],[data-peridone],[data-loadrec],[data-preset],[data-copy],[data-eqnote],[data-eqnotesave],[data-eqnotephoto],[data-eqphotodel],[data-spminus],[data-spplus],[data-spdel],[data-followdone],[data-followtoggle],[data-hsettle],[data-hmonth],[data-vendoradd],[data-workeradd],[data-workeradmin],[data-wkedit],[data-wkdel],[data-wkdelyes],[data-wkdelno],[data-vdedit],[data-vddel],[data-vntedit],[data-vntdel]') : null;
+      var t = e.target.closest ? e.target.closest('[data-pick],[data-quick],[data-tab],[data-eq],[data-hst],[data-heq],[data-period],[data-peq],[data-rec],[data-close],[data-openrec],[data-editrec],[data-done],[data-new],[data-setstatus],[data-partrm],[data-photorm],[data-roletoggle],[data-retryq],[data-periadd],[data-periedit],[data-peridone],[data-loadrec],[data-preset],[data-copy],[data-eqnote],[data-eqnotesave],[data-eqnotephoto],[data-eqphotodel],[data-spminus],[data-spplus],[data-spdel],[data-followdone],[data-followtoggle],[data-hsettle],[data-hmonth],[data-vendoradd],[data-workeradd],[data-workeradmin],[data-wkedit],[data-wkdel],[data-wkdelyes],[data-wkdelno],[data-vdedit],[data-vddel],[data-equipadmin],[data-eqmedit],[data-eqmdel],[data-eqmdyes],[data-eqmdelno],[data-itemadmin],[data-itemdel],[data-itemdelyes],[data-itemdelno],[data-vntedit],[data-vntdel]') : null;
       if (!t) return;
       var d = t.dataset;
 
@@ -5109,6 +5557,18 @@ a.telbtn .ic{width:13px;height:13px}
       if (d.hmonth) { hist.month = ''; renderHistory(); return; }
       if (d.vendoradd !== undefined) { openVendors(true); return; }
       if (d.workeradd !== undefined) { openWorkers(true); return; }
+      if (d.itemadmin !== undefined) { openItems(d.itemadmin); return; }
+      if (d.itemdel !== undefined) { itemDelAsk = d.itemdel; renderItemList(); return; }
+      if (d.itemdelyes !== undefined) { itemDelete(itemKind, d.itemdelyes); return; }
+      if (d.itemdelno !== undefined) { itemDelAsk = null; renderItemList(); return; }
+      if (d.equipadmin !== undefined) { openEquips(false); return; }
+      if (d.eqmadd !== undefined) { openEquips(true); return; }
+      if (d.eqmedit !== undefined) { equipMgmtEdit(d.eqmedit); return; }
+      if (d.eqmdel !== undefined) {
+        equipDelAsk = d.eqmdel; equipEditName = null; renderEquipMgmtList(); return;
+      }
+      if (d.eqmdyes !== undefined) { equipMgmtDelete(d.eqmdyes); return; }
+      if (d.eqmdelno !== undefined) { equipDelAsk = null; renderEquipMgmtList(); return; }
       if (d.workeradmin !== undefined) { openWorkers(false); return; }
       if (d.wkedit !== undefined) { editWorkerName(d.wkedit); return; }
       if (d.wkdel !== undefined) {
@@ -5141,16 +5601,9 @@ a.telbtn .ic{width:13px;height:13px}
       if (d.spdel) { deleteSpare(d.spdel); return; }
 
       if (d.pick) {
-        if (d.pick === 'equipAdd') {
-          var name = window.prompt('설비/구역 이름을 넣으세요\n(예: 3번 라인, 냉장고실, 압축기)');
-          name = (name || '').trim();
-          if (!name) return;
-          if (DB.equipments.indexOf(name) < 0) { DB.equipments.push(name); persist(); }
-          pickEquip(name);
-          toast('설비를 추가했습니다: ' + name);
-          return;
-        }
+        if (d.pick === 'equipAdd') { openEquips(true); return; }
         if (d.pick === 'equip') { pickEquip(d.val); return; }
+        if (d.pick === 'workKind') { form.workKind = d.val; renderPicks(); return; }
         if (d.pick === 'status') {
           form.status = d.val;
           renderPicks();
@@ -5162,13 +5615,21 @@ a.telbtn .ic{width:13px;height:13px}
         if (d.pick === 'actionAdd') { setActionAdd(!actionAddOpen()); return; }
         if (d.pick === 'result') { form.result = d.val; renderPicks(); return; }
         if (d.pick === 'cause') { form.cause = form.cause === d.val ? '' : d.val; renderFormExtras(); return; }
-        if (d.pick === 'repairType') { form.repairType = form.repairType === d.val ? '' : d.val; renderFormExtras(); return; }
+        if (d.pick === 'repairType') {
+          form.repairType = form.repairType === d.val ? '' : d.val;
+          renderFormExtras();
+          setVendorFoldByRepairType(form.repairType);   /* 외주 → 펼침, 자체 수리 → 접힘 */
+          return;
+        }
         if (d.pick === 'settle') { form.settle = d.val; renderFormExtras(); return; }
         if (d.pick === 'priority') { form.priority = d.val; renderFormExtras(); return; }
-        if (d.pick === 'worker') { form.worker = d.val; renderFormExtras(); return; }
+        if (d.pick === 'worker') { form.worker = toggleWorker(form.worker, d.val); renderFormExtras(); return; }
         if (d.pick === 'vendor') {
+          if (isSelfVendor(d.val)) { pickSelfVendor(); return; }   /* 맨 앞 고정 [자체 수리] */
           form.vendor = d.val;
           $('#fVendor').value = d.val;
+          form.repairType = '외주';       /* 외주 업체를 고르면 수리 구분도 외주로 */
+          setVendorFoldByRepairType('외주');   /* 업체·비용 카드도 펼친다 */
           var vv = vendorOf(d.val);
           toast(vv && vv.phone ? d.val + ' · ' + vv.phone : d.val + ' 업체를 넣었습니다');
           renderFormExtras();
