@@ -1774,7 +1774,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.5.6 · 2026-12-10';
+  var VERSION = 'v2.5.7 · 2026-12-10';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -2263,8 +2263,9 @@ a.telbtn .ic{width:13px;height:13px}
     } else if (due && result !== '정상 복구') {
       out += ' ' + rpDateText(due) + '까지 마무리할 예정임.';
     }
+    /* 외주 업체가 손을 댄 작업은 업체 이름으로 이미 밝혔으니 작업자 문장은 넣지 않는다 */
     var worker = rpStr(st.worker);
-    if (worker) out += ' 작업은 ' + worker + rpJosa(worker, '이', '가') + ' 담당함.';
+    if (worker && !(ext && vendor)) out += ' 작업은 ' + worker + rpJosa(worker, '이', '가') + ' 담당함.';
     return out;
   }
   /* RP-PHRASE-END */
