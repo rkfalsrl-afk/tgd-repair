@@ -1774,7 +1774,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.5.7 · 2026-12-10';
+  var VERSION = 'v2.5.8 · 2026-12-10';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -6078,8 +6078,14 @@ a.telbtn .ic{width:13px;height:13px}
     });
 
     $('#fDate').addEventListener('change', function () { form.date = this.value || todayISO(); $('#formMode').textContent = dstr(form.date) + (form.id ? ' · 수정 중 · ' + form.id : ''); });
-    $('#fSymptomMemo').addEventListener('input', function () { form.symptomMemo = this.value; updateSaveHint(); });
-    $('#fActionMemo').addEventListener('input', function () { form.actionMemo = this.value; });
+    $('#fSymptomMemo').addEventListener('input', function () {
+      form.symptomMemo = this.value; updateSaveHint();
+      if (!this.value) this.style.height = '';      /* 보고서체로 늘어난 칸은 비우면 원래대로 */
+    });
+    $('#fActionMemo').addEventListener('input', function () {
+      form.actionMemo = this.value;
+      if (!this.value) this.style.height = '';
+    });
 
     /* 보고서체 채우기 버튼 (2026-12-10) — 카드 접기와 겹치지 않게 전파를 막는다 */
     $$('[data-rpfill]').forEach(function (b) {
