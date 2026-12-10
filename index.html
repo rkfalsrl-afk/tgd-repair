@@ -4857,7 +4857,6 @@ a.telbtn .ic{width:13px;height:13px}
     var memo = String(r.actionMemo || '').trim();
     if (memo && !rpIsDoneSentence(memo)) rows.push({ act: memo, res: '확인' });
     if (!partsUsed && partsT) rows.push({ act: '부품 교체 — ' + partsT, res: '교체 완료' });
-    if (!rows.length) rows.push({ act: '-', res: '-' });
     rows.push({
       act: workKindOf(r) === WORK_KINDS[0] ? '최종 동작 확인' : '현장 확인',
       res: resultLabelOf(r)
