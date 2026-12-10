@@ -247,6 +247,10 @@ h1,h2,h3,p{margin:0}
 }
 .rp-prev .k{display:block;font-size:10.5px;font-weight:800;color:#8E9BAE;margin:0 0 3px}
 .rp-prev .k+.k{margin-top:10px}
+/* 확인 팝업 — 적은 내용 넣어서 다듬기(맨 위 전체 폭) + 이어 붙이기 / 새 문구 / 취소 */
+#rpOvFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#rpOvFoot .btn{width:100%;min-width:0;min-height:44px;font-size:13px;padding:0 8px;white-space:normal;line-height:1.25}
+#rpOvFoot #rpMerge,#rpOvFoot #rpCancel{grid-column:1 / -1}
 input[type=text],input[type=number],input[type=date],input[type=password],input[type=url],input[type=tel],select,textarea{
   width:100%;min-height:44px;border:1px solid var(--line3);border-radius:11px;background:#fff;
   padding:9px 11px;font-size:16px;font-weight:600;outline:none;color:var(--ink);
@@ -659,62 +663,46 @@ input::placeholder,textarea::placeholder{color:#B4BFCB;font-weight:500}
 .rp-sign td{border:.3mm solid #D3DCE6;text-align:center;font-size:7.5pt;font-weight:800;color:#1E293B;height:6.6mm;padding:0}
 .rp-sign td.gbn{background:#EDF2F8;width:9mm;line-height:1.15}
 .rp-sign td.name{background:#fff;font-weight:600;color:#334155}
-/* 부제 + 시안 라인 */
+/* 부제 + 주황 구분선 */
 .rp-sub{
   display:flex;justify-content:center;align-items:center;gap:0;font-size:8.5pt;color:#4B5A70;font-weight:600;
-  padding:2.2mm 0 1.6mm;border-bottom:.6mm solid #1E293B;margin-bottom:3.2mm;text-align:center;flex-wrap:wrap;
+  padding:2.4mm 0 1.8mm;margin-bottom:0;text-align:center;flex-wrap:wrap;border:0;
 }
-.rp-sub .sep{color:#B8C4D2;margin:0 2.2mm}
+.rp-sub .sep{color:#B8C4D2;margin:0 2.4mm}
+.rp-rule{height:.9mm;background:linear-gradient(90deg,#C05621 0%,#B45309 58%,#8A4B1B 100%);margin:0 0 3mm}
 /* 개요 표 */
 .rp-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.6pt}
 .rp-tbl th,.rp-tbl td{border:.3mm solid #D3DCE6;padding:1.2mm 2mm;vertical-align:middle;line-height:1.4;text-align:left}
 .rp-tbl th{background:#E7EDF5;color:#162238;font-weight:800;font-size:8pt;text-align:center;white-space:nowrap}
 .rp-tbl td.c{text-align:center}
-/* 섹션 */
+/* 섹션 — 슬레이트 네이비 바 */
 .rp-sec{
-  background:linear-gradient(90deg,#1E293B 0%,#22304A 100%);color:#fff;
-  font-size:9.6pt;font-weight:800;padding:1.3mm 2.6mm;margin:2.2mm 0 0;letter-spacing:-.01em;
+  background:#162238;color:#fff;
+  font-size:9.6pt;font-weight:800;padding:1.4mm 2.6mm;margin:3mm 0 0;letter-spacing:-.01em;
 }
+.rp-sec small{font-weight:700;font-size:8.2pt;color:#C9D6E8;margin-left:1.6mm;letter-spacing:0}
 .rp-sec:first-of-type{margin-top:0}
 .rp-body{border:.3mm solid #D3DCE6;border-top:0;padding:2mm 2.6mm;font-size:8.8pt;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .rp-body.plain{border:0;padding:1.6mm 0 0}
 .rp-tbl.under{margin-top:0}
-/* 사진 — 작업 전 / 교체 / 작업 후 비교 */
-.rp-cmp{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:0}
-.rp-cmp th{font-size:8pt;font-weight:800;padding:1.2mm 2mm;border:.3mm solid #D3DCE6}
-.rp-cmp th.before{background:#FCF1E4;color:#9A4A10}
-.rp-cmp th.after{background:#EAF6F0;color:#0B7A55}
-.rp-cmp td{border:.3mm solid #D3DCE6;vertical-align:top;padding:1.4mm;background:#F4F7FB}
-.shots{display:flex;gap:1.6mm;align-items:stretch}
-.rp-legend{font-size:7.6pt;color:#4B5A70;font-weight:600;margin:0 0 1mm}
-.rp-legend b.before{color:#9A4A10}
-.rp-legend b.after{color:#0B7A55}
-.rp-shots4{display:flex;gap:1.8mm}
-.rp-shot{border:.3mm solid #D3DCE6;background:#fff;flex:1 1 0;min-width:0;display:flex;flex-direction:column}
-.rp-shot .im{height:27mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#F4F7FB}
-.rp-shot .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.rp-shot .cap{border-top:.3mm solid #D3DCE6;background:#fff;padding:1mm 1.4mm;font-size:6.8pt;color:#334155;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rp-shot .cap b{color:#1E293B}
-.rp-shot .cap.bf b{color:#9A4A10}
-.rp-shot .cap.af b{color:#0B7A55}
-.rp-shot .none{color:#8B95A3;font-size:7.4pt;font-weight:700;text-align:center;padding:0 1mm}
-.rp-photos{display:grid;grid-template-columns:1fr 1fr;gap:2.6mm;margin-top:1mm}
-.rp-photo{border:.3mm solid #D3DCE6;background:#F4F7FB}
-.rp-photo .im{height:41mm;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.rp-photo .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.rp-photo .cap{border-top:.3mm solid #D3DCE6;background:#fff;padding:1.4mm 2mm;font-size:7.4pt;color:#334155;line-height:1.4}
-.rp-photo .cap b{color:#1E293B}
-.rp-photo .none{color:#8B95A3;font-size:7.6pt;font-weight:700}
-/* 최종 원인·조치 */
-.rp-find{border:.3mm solid #D3DCE6;border-top:0}
-.rp-find .ln{display:flex;gap:0;border-top:.3mm solid #D3DCE6}
-.rp-find .ln:first-child{border-top:0}
-.rp-find .k{
-  width:18mm;flex:0 0 auto;background:#EDF2F8;color:#1E293B;font-weight:800;font-size:8pt;
-  display:flex;align-items:center;justify-content:center;border-right:.3mm solid #D3DCE6;
-}
-.rp-find .v{padding:1.8mm 2.6mm;font-size:8.8pt;line-height:1.5;flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}
-.rp-find .ln.hl .v{background:#F4F7FB}
+/* 사진 — 3열 그리드 (작업 전 → 교체 → 완료) · 남는 칸에 확인 결과 박스 */
+.rp-phgrid{display:grid;grid-template-columns:repeat(3,1fr);border:.3mm solid #D3DCE6;border-bottom:0}
+.rp-pcell{border-right:.3mm solid #D3DCE6;border-bottom:.3mm solid #D3DCE6;display:flex;flex-direction:column;background:#fff;min-width:0;min-height:0}
+.rp-pcell:nth-child(3n){border-right:0}
+.rp-pcell .im{height:44mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#F4F7FB;padding:1.6mm}
+.rp-pcell .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.rp-pcell .cap{border-top:.3mm solid #D3DCE6;background:#fff;padding:1.2mm 1.8mm;font-size:6.9pt;color:#4B5A70;line-height:1.4;min-height:10.5mm;overflow:hidden}
+.rp-pcell .cap b{display:block;color:#1E293B;font-size:7.3pt;margin-bottom:.4mm}
+.rp-pcell .none{color:#8B95A3;font-size:7.6pt;font-weight:700;text-align:center}
+.rp-pcell.empty{background:#fff}
+.rp-sum{background:#F8EFE6;border-right:.3mm solid #E7D6C4;border-bottom:.3mm solid #E7D6C4;padding:2.6mm 2.8mm;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rp-sum h4{margin:0 0 1.6mm;font-size:8.6pt;font-weight:800;color:#B45309;letter-spacing:-.01em}
+.rp-sum ul{margin:0;padding:0;list-style:none}
+.rp-sum li{font-size:7.5pt;line-height:1.5;color:#5B4636;margin:0 0 .9mm;word-break:keep-all;overflow-wrap:anywhere}
+/* 조치 순서 표 — 머리 줄은 네이비 */
+.rp-steps th{background:#24405F;color:#fff;border-color:#3B567A;font-size:8.2pt}
+.rp-steps td:nth-child(1),.rp-steps td:nth-child(3){text-align:center}
+.rp-steps td:nth-child(1){font-weight:800;color:#162238}
 /* 푸터 */
 .rp-foot{
   display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;margin-top:3mm;
@@ -722,6 +710,10 @@ input::placeholder,textarea::placeholder{color:#B4BFCB;font-weight:500}
 }
 .rp-foot .note{line-height:1.5;flex:1}
 .rp-foot .pg{white-space:nowrap;font-variant-numeric:tabular-nums;color:#4B5A70;font-weight:700}
+.rp-footbar{
+  margin-top:2.4mm;padding-top:1.8mm;border-top:.3mm solid #D3DCE6;text-align:center;
+  font-size:7.2pt;color:#7A818C;font-weight:600;letter-spacing:.01em;
+}
 .rp-cont{font-size:10.5pt;font-weight:800;color:#162238;border-bottom:.6mm solid #1E293B;padding-bottom:1.4mm;margin-bottom:2.6mm}
 .rp-cont small{font-weight:600;font-size:8pt;color:#4B5A70;margin-left:2mm}
 
@@ -741,7 +733,8 @@ input::placeholder,textarea::placeholder{color:#B4BFCB;font-weight:500}
   .rp-sheet:last-child{page-break-after:auto;break-after:auto}
   .rp-sheet + .rp-sheet{margin-top:0 !important}
   .rp-sec{page-break-after:avoid;break-after:avoid}
-  .rp-body,.rp-tbl,.rp-photo,.rp-find,.rp-shot,.rp-cmp{page-break-inside:avoid;break-inside:avoid}
+  .rp-body,.rp-tbl,.rp-phgrid,.rp-pcell,.rp-sum,.rp-steps,.rp-rule{page-break-inside:avoid;break-inside:avoid}
+  .rp-phgrid{page-break-inside:auto;break-inside:auto}
   .rp-head,.rp-sub{page-break-after:avoid;break-after:avoid}
   .rp-cont{page-break-after:avoid;break-after:avoid}
   .rp-sec{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1434,9 +1427,10 @@ a.telbtn .ic{width:13px;height:13px}
       <div class="rp-prev" id="rpOvPrev"></div>
     </div>
     <div class="sheet-f" id="rpOvFoot">
-      <button class="btn" data-close="rpOv" id="rpCancel">취소</button>
+      <button class="btn btn-primary" id="rpMerge">적은 내용 넣어서 다듬기</button>
       <button class="btn btn-soft" id="rpAppend">뒤에 이어 붙이기</button>
-      <button class="btn btn-primary" id="rpReplace">새 문구로 바꾸기</button>
+      <button class="btn btn-soft" id="rpReplace">새 문구로 바꾸기</button>
+      <button class="btn" data-close="rpOv" id="rpCancel">취소</button>
     </div>
   </div>
 </div>
@@ -1774,7 +1768,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.5.8 · 2026-12-10';
+  var VERSION = 'v2.5.9 · 2026-12-10';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -2176,13 +2170,21 @@ a.telbtn .ic{width:13px;height:13px}
     var m = /^모나카\s*([1-9])$/.exec(e);
     return m ? '모나카 ' + m[1] + '호기' : e;
   }
+  /* 공간·구역 이름인가 — 기계가 아니라 장소면 '가동 중'도 '구역'도 덧붙이지 않는다
+     (아이스크림실 · CIP실 · 냉동실 · 보일러실 · 배수구 · 출하장 · 원재료창고 …) */
+  var RP_PLACE_RE = /(실|구역|창고|라인|배수구|출하장|작업장|보관실|동)$/;
+  function rpIsPlace(name) {
+    var e = rpStr(name);
+    return !!e && RP_PLACE_RE.test(e);
+  }
   /* 현장 보수·공사 문장에서만 '구역'을 붙인다 — 이미 구역 이름이면 그대로 */
   var RP_PLAIN_ZONE = ['수도', '전기'];
   function rpZoneName(equip) {
     var e = rpEquipName(equip);
     if (!e) return '';
     if (RP_PLAIN_ZONE.indexOf(e) >= 0) return e;
-    if (/(구역|실|동|호기|창고|장|라인)$/.test(e)) return e;
+    if (rpIsPlace(e)) return e;            /* 공간 이름은 '구역'을 붙이지 않는다 */
+    if (/(호기|장)$/.test(e)) return e;
     return e + ' 구역';
   }
 
@@ -2202,22 +2204,54 @@ a.telbtn .ic{width:13px;height:13px}
     return m ? (Number(m[2]) + '월 ' + Number(m[3]) + '일') : rpStr(iso);
   }
 
+  /* 입력칸에 직접 적은 내용 — 지우지 말고 문장에 살려 넣는다 */
+  function rpMemoText(v) {
+    return rpStr(v).replace(/\s+/g, ' ').replace(/^[\s.,·]+/, '').replace(/[\s.]+$/, '').trim();
+  }
+  /* 이미 완성된 보고서체 문장(…함. …임. …됨.)인가 — 두 번 다듬지 않는다 */
+  function rpIsDoneSentence(v) {
+    var t = rpStr(v).trim();
+    return !!t && /(함|임|됨|음|습니다|입니다)\.$/.test(t);
+  }
+  /* 고른 항목 + 직접 적은 내용을 한 줄로 — 이미 들어 있는 말은 빼고 */
+  function rpMergeParts(picks, memo) {
+    var list = (picks || []).map(rpStr).filter(Boolean);
+    var raw = rpStr(memo).trim();
+    if (!raw) return { list: list, memo: '', done: false };
+    if (rpIsDoneSentence(raw)) return { list: [raw], memo: raw, done: true };
+    var m = rpMemoText(raw);
+    var rest = list.filter(function (s) { return m.indexOf(s) < 0; });
+    return { list: rest.concat([m]), memo: m, done: false };
+  }
+
   /* ---- 1) 증상 상세 문장 ------------------------------------------------
      설비 수리 : 「{설비} 가동 중 (원인)로 인한 {증상} 증상이 확인되어 원인 점검 및 수리를 진행함.」
+       · 공간 이름(아이스크림실·CIP실·배수구 …) → 「{설비} 내 (원인)로 인한 …」
+       · 기계 이름인데 원인에 '중'이 있으면(작업 중 파손) → 「{설비} 운전 시 (원인)로 인한 …」
+         ('가동 중 작업 중'이 겹치지 않게)
      현장 보수·공사 : 「{구역} (원인)로 인한 {증상}이 확인되어 {작업 구분}를 진행함.」 */
+  /* 설비 이름 뒤에 붙는 머리말 — 같은 말이 두 번 나오지 않게 고른다 */
+  function rpEquipHead(equip, cause) {
+    if (rpIsPlace(equip)) return /내$/.test(equip) ? equip : equip + ' 내';
+    if (/중/.test(cause)) return equip + ' 운전 시';
+    return equip + ' 가동 중';
+  }
   function rpSymptomSentence(st) {
     st = st || {};
     var equip = rpEquipName(st.equip);
-    var syms = (st.symptoms || []).map(rpStr).filter(Boolean);
-    if (!equip || !syms.length) return '';
+    var pick = rpMergeParts(st.symptoms, st.symptomMemo);
+    if (!pick.list.length) return '';
+    if (pick.done) return pick.list[0];          /* 이미 완성된 문장은 그대로 */
+    if (!equip) return '';
     var cause = rpStr(st.cause);
     var kind = rpStr(st.workKind) || '설비 수리';
     var due = cause ? cause + rpJosaRo(cause) + ' 인한 ' : '';
-    var list = syms.join(' · ');
+    var list = pick.list.join(' · ');
+    var symTail = /증상$/.test(list) ? '이 확인되어' : ' 증상이 확인되어';
     if (kind === '설비 수리') {
-      return equip + ' 가동 중 ' + due + list + ' 증상이 확인되어 원인 점검 및 수리를 진행함.';
+      return rpEquipHead(equip, cause) + ' ' + due + list + symTail + ' 원인 점검 및 수리를 진행함.';
     }
-    var last = syms[syms.length - 1];
+    var last = pick.list[pick.list.length - 1];
     return rpZoneName(equip) + ' ' + due + list + rpJosa(last, '이', '가') + ' 확인되어 ' +
       kind + rpJosa(kind, '을', '를') + ' 진행함.';
   }
@@ -2226,9 +2260,10 @@ a.telbtn .ic{width:13px;height:13px}
      「자체 점검 후 부품 교체(부품 1개) 조치를 완료하였으며, 시운전 결과 정상 복구 확인됨.」 */
   function rpActionSentence(st) {
     st = st || {};
-    var actions = (st.actions || []).map(rpStr).filter(Boolean);
+    var pick = rpMergeParts(st.actions, st.actionMemo);
     var partsT = rpPartsText(st.parts);
-    if (!actions.length && !partsT) return '';
+    if (!pick.list.length && !partsT) return '';
+    if (pick.done) return pick.list[0];          /* 이미 완성된 문장은 그대로 */
     var repair = rpStr(st.repairType);
     var vendor = rpStr(st.vendor);
     var selfName = repair === '자체 수리' || /^자체\s*수리$/.test(vendor);
@@ -2238,7 +2273,7 @@ a.telbtn .ic{width:13px;height:13px}
     else if (ext) open = '외주 업체를 통해 ';
     else if (selfName) open = '자체 점검 후 ';
 
-    var act = actions.length ? actions.join(' · ') : '부품 교체';
+    var act = pick.list.length ? pick.list.join(' · ') : '부품 교체';
     var head = act + (partsT ? '(' + partsT + ')' : '');
     var body = /조치$/.test(act) ? head + '를 ' : head + ' 조치를 ';
 
@@ -2276,7 +2311,9 @@ a.telbtn .ic{width:13px;height:13px}
     return {
       equip: form.equip, workKind: form.workKind,
       symptoms: form.symptoms.slice(), cause: form.cause,
+      symptomMemo: form.symptomMemo,
       actions: form.actions.slice(),
+      actionMemo: form.actionMemo,
       parts: form.parts.map(function (pt) {
         return { name: pt.name || '', spec: pt.spec || '', qty: pt.qty || '' };
       }),
@@ -2284,6 +2321,13 @@ a.telbtn .ic{width:13px;height:13px}
       holdReason: form.holdReason, dueDate: form.dueDate,
       worker: form.worker, status: form.status
     };
+  }
+  /* 입력칸에 적힌 내용을 뺀 상태 — '새 문구로 바꾸기'·'뒤에 이어 붙이기'용 */
+  function rpStateNoMemo(st) {
+    var c = {}, k;
+    for (k in st) { if (Object.prototype.hasOwnProperty.call(st, k)) c[k] = st[k]; }
+    c.symptomMemo = ''; c.actionMemo = '';
+    return c;
   }
   /* 채운 문장이 한눈에 보이게 입력칸 높이를 글 길이에 맞춘다 (최대 400px) */
   function rpAutoGrow(el) {
@@ -2304,22 +2348,31 @@ a.telbtn .ic{width:13px;height:13px}
       el.dispatchEvent(new Event('input', { bubbles: true }));   /* 자동 저장·미리보기와 바로 연동 */
     });
     rpPending = null;
-    toast(mode === 'append' ? '보고서체 문구를 뒤에 이어 붙였습니다' : '보고서체 문구를 채웠습니다 — 필요하면 그대로 고치세요');
+    toast(mode === 'append' ? '보고서체 문구를 뒤에 이어 붙였습니다'
+      : mode === 'merge' ? '적은 내용을 살려 보고서체 문구로 다듬었습니다'
+      : '보고서체 문구를 채웠습니다 — 필요하면 그대로 고치세요');
   }
   function rpApply(mode) {
     $('#rpOv').classList.add('hidden');
     if (!rpPending) return;
-    rpWrite(rpPending.keys, rpPending.texts, mode);
+    var texts = {};
+    rpPending.keys.forEach(function (k) {
+      texts[k] = (mode === 'merge') ? rpPending.full[k] : (rpPending.plain[k] || rpPending.full[k]);
+    });
+    rpWrite(rpPending.keys, texts, mode);
   }
   function fillReportPhrase(which) {
     var st = rpFormState();
+    var bare = rpStateNoMemo(st);
     var want = which === 'both' ? ['symptom', 'action'] : [which];
-    var texts = {};
+    var full = {}, plain = {};         /* full: 적은 내용까지 넣은 문구 / plain: 고른 항목만 */
     want.forEach(function (k) {
       var t = k === 'symptom' ? rpSymptomSentence(st) : rpActionSentence(st);
-      if (t) texts[k] = t;
+      var p = k === 'symptom' ? rpSymptomSentence(bare) : rpActionSentence(bare);
+      if (t) full[k] = t;
+      if (p) plain[k] = p;
     });
-    var keys = Object.keys(texts);
+    var keys = Object.keys(full);
     if (!keys.length) {
       toast('설비와 증상(또는 조치)을 먼저 골라 주세요');
       if (which !== 'action') scrollTo('#symptomPicks');
@@ -2329,12 +2382,12 @@ a.telbtn .ic{width:13px;height:13px}
       var el = $(RP_SEL[k]);
       return !!(el && String(el.value || '').trim());
     });
-    if (!asking.length) { rpWrite(keys, texts, 'replace'); return; }   /* 빈 칸은 묻지 않고 바로 */
-    rpPending = { keys: keys, texts: texts };
+    if (!asking.length) { rpWrite(keys, full, 'replace'); return; }   /* 빈 칸은 묻지 않고 바로 */
+    rpPending = { keys: keys, full: full, plain: plain };
     $('#rpOvPrev').innerHTML = keys.map(function (k) {
-      return '<span class="k">' + esc(RP_LBL[k]) + '</span>' + esc(texts[k]);
+      return '<span class="k">' + esc(RP_LBL[k]) + '</span>' + esc(full[k]);
     }).join('');
-    $('#rpOvMsg').textContent = '이미 적힌 내용이 있습니다. 보고서체 문구로 바꿀까요?';
+    $('#rpOvMsg').textContent = '이미 적힌 내용이 있습니다. 적은 내용을 살려 다듬을까요?';
     clearTimeout(toastTimer);                                  /* 앞 토스트가 팝업을 가리지 않게 */
     if ($('#toast')) $('#toast').classList.remove('on');
     $('#rpOv').classList.remove('hidden');
@@ -4764,138 +4817,176 @@ a.telbtn .ic{width:13px;height:13px}
     return '<div class="rp-shot"><div class="im"><span class="none">' + text + '</span></div><div class="cap">첨부 없음</div></div>';
   }
 
+  /* ---- 보고서 제목 — [설비명] 수리보고서 (현장 보수·공사는 그 이름 그대로) ---- */
+  function reportDocTitle(r) {
+    var k = workKindOf(r);
+    var e = String(r.equip || '').trim();
+    return e ? e + ' ' + (k === WORK_KINDS[0] ? '수리보고서' : k + ' 보고서') : reportTitleOf(r);
+  }
+  /* 고른 항목 + 직접 적은 메모를 한 줄로 */
+  function rpLine(list, memo) {
+    var s = (list || []).filter(Boolean).join(' · ');
+    var m = String(memo || '').trim();
+    if (!m) return s || '-';
+    return s ? s + ' — ' + m : m;
+  }
+  function resultLabelOf(r) {
+    var res = String(r.result || '').trim();
+    if (res === '정상 복구') return '정상 복구 확인';
+    if (res === '임시 조치') return '임시 조치 (운전 중)';
+    if (res === '부품 주문 필요') return '부품 입고 후 수리 예정';
+    return res || statusOf(r);
+  }
+  function dstrPlain(iso) {
+    return dstr(iso).replace(/\([^)]*\)\s*$/, '').trim();
+  }
+  /* 1. 조치 순서 및 결과 — 고른 조치 · 직접 적은 내용 · 사용 부품에서 줄을 만든다 */
+  function reportSteps(r) {
+    var rows = [];
+    var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
+    var partsT = parts.map(rpPartText).join(', ');
+    var partsUsed = false;
+    (r.actions || []).filter(Boolean).forEach(function (a) {
+      if (partsT && /교체/.test(a)) {          /* '부품 교체'는 부품명을 같은 줄에 */
+        partsUsed = true;
+        rows.push({ act: a + ' — ' + partsT, res: '교체 완료' });
+      } else {
+        rows.push({ act: a, res: '조치 완료' });
+      }
+    });
+    var memo = String(r.actionMemo || '').trim();
+    if (memo && !rpIsDoneSentence(memo)) rows.push({ act: memo, res: '확인' });
+    if (!partsUsed && partsT) rows.push({ act: '부품 교체 — ' + partsT, res: '교체 완료' });
+    if (!rows.length) rows.push({ act: '-', res: '-' });
+    rows.push({
+      act: workKindOf(r) === WORK_KINDS[0] ? '최종 동작 확인' : '현장 확인',
+      res: resultLabelOf(r)
+    });
+    return rows;
+  }
+  /* 사진 칸이 남으면 들어가는 '확인 결과' 요약 */
+  function reportConfirm(r) {
+    var out = [];
+    var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
+    if (r.result) out.push('수리 결과: ' + r.result);
+    if (parts.length) out.push('사용 부품: ' + parts.map(rpPartText).join(', '));
+    if ((r.actions || []).length) out.push('조치: ' + (r.actions || []).join(' · '));
+    if (r.worker) out.push('작업자: ' + workerText(r.worker));
+    if (r.holdReason) out.push('보류: ' + r.holdReason + (r.dueDate ? ' (' + dstrPlain(r.dueDate) + '까지)' : ''));
+    if (!out.length) out.push('진행 상태: ' + statusOf(r));
+    return out.slice(0, 5);
+  }
+
   function reportHead(r, pageNo, totalPages) {
+    if (pageNo > 1) {
+      return '<div class="rp-cont">2. 수리 사진 (계속)<small>' + esc(r.id) + ' · ' + esc(r.equip) +
+        ' · ' + dstr(r.date) + '</small></div>';
+    }
+    var kind = workKindOf(r);
     return '<table class="rp-head"><tr>' +
         '<td class="rp-logo"><img src="data:image/png;base64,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" alt="태극당"></td>' +
-        '<td class="rp-title">' + esc(reportTitleOf(r)) + '</td>' +
+        '<td class="rp-title">' + esc(reportDocTitle(r)) + '</td>' +
         '<td class="rp-sign"><table>' +
           '<tr><td class="gbn" rowspan="2">결<br>재</td>' +
               '<td class="name" style="background:#dce6f2">작성</td><td class="name" style="background:#dce6f2">승인</td></tr>' +
           '<tr><td class="name">&nbsp;</td><td class="name">&nbsp;</td></tr>' +
         '</table></td>' +
       '</tr></table>' +
-      '<div class="rp-sub">태극당 광주공장 · 생산본부<span class="sep">|</span>설비: ' + esc(r.equip) +
-        '<span class="sep">|</span>수리일: ' + dstr(r.date) + '<span class="sep">|</span>기록번호: ' + esc(r.id) + '</div>';
+      '<div class="rp-sub">태극당 광주공장 ' + (kind === WORK_KINDS[0] ? '설비 수리 보고' : kind + ' 보고') +
+        '<span class="sep">|</span>설비: ' + esc(r.equip) +
+        '<span class="sep">|</span>수리일: ' + dstr(r.date) + '</div>' +
+      '<div class="rp-rule"></div>';
   }
 
   function reportFoot(r, pageNo, totalPages) {
     return '<div class="rp-foot">' +
-        '<div class="note">※ 본 보고서는 ' + dstr(r.date) + ' 수리 내역과 현장 사진을 정리한 것입니다. ' +
-          '작성·승인 칸은 출력 후 수기로 서명합니다.</div>' +
+        '<div class="note">※ 본 보고서는 ' + dstrPlain(r.date) + ' ' + esc(r.equip) + ' ' +
+          (workKindOf(r) === WORK_KINDS[0] ? '수리 내역과 현장 사진을 정리한 것입니다.' : '작업 내역과 현장 사진을 정리한 것입니다.') +
+          ' 기록번호 ' + esc(r.id) + ' · 작성·승인 칸은 출력 후 수기로 서명합니다.</div>' +
         '<div class="pg">' + pageNo + ' / ' + totalPages + '</div>' +
-      '</div>';
+      '</div>' +
+      '<div class="rp-footbar">태극당 광주공장 | ' + esc(reportDocTitle(r)) + ' (' + dstrPlain(r.date) + ') | ' +
+        pageNo + ' / ' + totalPages + '</div>';
+  }
+
+  function reportPhotoCell(p, n) {
+    return '<div class="rp-pcell">' +
+      '<div class="im">' + (p.thumb || p.url
+        ? '<img src="' + esc(p.thumb || p.url) + '" alt="사진 ' + n + '">'
+        : '<span class="none">사진 없음</span>') + '</div>' +
+      '<div class="cap"><b>사진 ' + n + ' · ' + esc(roleLabel(p)) + '</b>' + esc(p.name || '') + '</div></div>';
+  }
+  function reportConfirmCell(r) {
+    return '<div class="rp-sum"><h4>확인 결과</h4><ul>' +
+      reportConfirm(r).map(function (t) { return '<li>· ' + esc(t) + '</li>'; }).join('') + '</ul></div>';
   }
 
   function buildReport(r) {
-    var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
     var photos = r.photos || [];
-    var sp = splitReportPhotos(photos);
-    var totalPages = sp.rest.length ? 2 : 1;
-    var st = statusOf(r);
-    var cnt = roleCounts(photos);
+    var parts = (r.parts || []).filter(function (p) { return p.name || p.spec || p.qty; });
+    var pages = [];
+    for (var i = 0; i < photos.length; i += 6) pages.push(photos.slice(i, i + 6));
+    if (!pages.length) pages.push([]);
+    var totalPages = pages.length;
+    var boxPut = false;
 
-    var cmpBlock = '';
-    if (photos.length) {
-      if (sp.mode === 'grid') {
-        cmpBlock =
-          '<table class="rp-cmp rp-cmp3"><colgroup><col style="width:33.34%"><col style="width:33.33%"><col style="width:33.33%"></colgroup>' +
-          '<tr><th class="before">작업 전 사진 (' + cnt.before + '장)</th><th class="replace">교체 사진 (' + cnt.replace + '장)</th><th class="after">작업 후 사진 (' + cnt.after + '장)</th></tr>' +
-          '<tr>' + ['before', 'replace', 'after'].map(function (k) {
-            var list = sp.p1[k];
-            return '<td><div class="shots">' + (list.length
-              ? list.map(function (p, i) { return shotBox(p, i); }).join('')
-              : shotPlaceholder(roleLabelFull({ role: k }) + ' 없음')) + '</div></td>';
-          }).join('') + '</tr></table>';
-      } else {
-        cmpBlock = '<div class="rp-legend">작업 전 <b class="before">' + cnt.before + '장</b> · 교체 <b class="replace">' + cnt.replace +
-          '장</b> · 작업 후 <b class="after">' + cnt.after + '장</b> — 사진마다 아래에 구분을 적었습니다.</div>' +
-          '<div class="rp-shots4">' + sp.p1.map(function (p, i) { return shotBox(p, i); }).join('') + '</div>';
-      }
-    } else {
-      cmpBlock = '<div class="rp-cmp"><div class="rp-shot" style="flex:none"><div class="im"><span class="none">첨부된 사진이 없습니다</span></div>' +
-        '<div class="cap">사진은 기록 화면에서 카메라 버튼으로 붙일 수 있습니다.</div></div></div>';
-    }
-
-    var page1 = '<div class="rp-sheet rp-p1">' +
-      reportHead(r, 1, totalPages) +
-      '<table class="rp-tbl">' +
-        '<colgroup><col style="width:18mm"><col><col style="width:20mm"><col style="width:34mm"></colgroup>' +
+    /* 요약 표 */
+    var meta =
+      '<table class="rp-tbl rp-meta">' +
+        '<colgroup><col style="width:22mm"><col><col style="width:24mm"><col style="width:44mm"></colgroup>' +
         '<tr><th>설비명</th><td>' + esc(r.equip) + '</td><th>수리 일자</th><td>' + dstr(r.date) + '</td></tr>' +
-        '<tr><th>작성</th><td>태극당 광주공장 생산본부' + (workerText(r.worker) ? ' · ' + esc(workerText(r.worker)) : '') + '</td><th>진행 상태</th><td>' + st +
-          (r.priority === '긴급' ? ' · 긴급' : '') + '</td></tr>' +
-        '<tr><th>수리 업체</th><td>' + esc(r.vendor || '-') + '</td><th>비용</th><td>' + won(r.cost) + '</td></tr>' +
-        '<tr><th>원인 분류</th><td>' + esc(r.cause || '-') + ' / ' + esc(r.repairType || '-') + '</td><th>정산</th><td>' + esc(r.settle || '해당없음') + '</td></tr>' +
-        '<tr><th>수리 요약</th><td colspan="3">' + esc(summarize(r)) + '</td></tr>' +
-      '</table>' +
+        '<tr><th>작업자</th><td>' + esc(workerText(r.worker) || '-') + '</td>' +
+          '<th>수리 결과</th><td>' + esc(r.result || statusOf(r)) + '</td></tr>' +
+        '<tr><th>발생 현상</th><td colspan="3">' + esc(rpLine(r.symptoms, r.symptomMemo)) + '</td></tr>' +
+        '<tr><th>조치 내용</th><td colspan="3">' + esc(rpLine(r.actions, r.actionMemo)) + '</td></tr>' +
+        (parts.length
+          ? '<tr><th>사용 부품</th><td colspan="3">' + esc(parts.map(rpPartText).join(', ')) + '</td></tr>' : '') +
+        (r.replaced
+          ? '<tr><th>교체 부품</th><td colspan="3">' + esc(r.replaced) + '</td></tr>' : '') +
+        ((r.vendor || Number(r.cost) || r.costMemo)
+          ? '<tr><th>업체 · 비용</th><td colspan="3">' + esc((r.vendor || '자체 수리') + ' · ' + won(r.cost) +
+              (r.costMemo ? ' (' + r.costMemo + ')' : '') +
+              (r.settle && r.settle !== '해당없음' ? ' · ' + r.settle : '')) + '</td></tr>' : '') +
+        ((r.note || r.holdReason)
+          ? '<tr><th>비고</th><td colspan="3">' + esc((r.note || '') +
+              (r.holdReason ? (r.note ? ' / ' : '') + '보류 사유: ' + r.holdReason +
+                (r.dueDate ? ' (' + dstrPlain(r.dueDate) + '까지)' : '') : '')) + '</td></tr>' : '') +
+      '</table>';
 
-      '<div class="rp-sec">1. 발생 현상</div>' +
-      '<div class="rp-body">' + esc(((r.symptoms || []).join(' · ') || '증상 미기재') +
-        (r.symptomMemo ? '\n' + r.symptomMemo : '')) + '</div>' +
-
-      '<div class="rp-sec">2. 점검 및 조치 이력</div>' +
-      '<table class="rp-tbl under">' +
-        '<colgroup><col style="width:22mm"><col></colgroup>' +
-        '<tr><th>구분</th><th>내용</th></tr>' +
-        '<tr><th>조치 내역</th><td>' + esc(((r.actions || []).join(' · ') || '-') +
-          (r.actionMemo ? '\n' + r.actionMemo : '')) + '</td></tr>' +
-        '<tr><th>사용 부품</th><td>' + (parts.length
-          ? parts.map(function (p) {
-              return esc((p.name || '-') + (p.spec ? ' / ' + p.spec : '') + (p.qty ? ' / ' + p.qty + '개' : ''));
-            }).join('\n')
-          : '-') + '</td></tr>' +
-        '<tr><th>교체 부품</th><td>' + esc(r.replaced || '-') + '</td></tr>' +
-        '<tr><th>비고</th><td>' + esc((r.note || '-') + (r.costMemo ? (r.note ? '\n' : '') + '비용 메모: ' + r.costMemo : '')) + '</td></tr>' +
-      '</table>' +
-
-      '<div class="rp-sec">3. 사진 및 부위 설명</div>' + cmpBlock +
-
-      '<div class="rp-sec">4. 최종 원인 및 조치</div>' +
-      '<div class="rp-find">' +
-        '<div class="ln"><div class="k">원인</div><div class="v">' +
-          esc((r.cause ? '[' + r.cause + '] ' : '') + ((r.symptoms || []).join(' · ') || '증상 미기재') +
-            (r.symptomMemo ? ' — ' + r.symptomMemo : '')) + '</div></div>' +
-        '<div class="ln hl"><div class="k">조치</div><div class="v">' +
-          esc(((r.actions || []).join(' · ') || '-') + (r.actionMemo ? ' — ' + r.actionMemo : '') +
-            (parts.length ? '\n교체·사용 부품: ' + parts.map(function (p) { return (p.name || '') + (p.spec ? '(' + p.spec + ')' : ''); }).join(', ') : '') +
-            (r.result ? '  [결과: ' + r.result + ']' : '')) + '</div></div>' +
-        '<div class="ln"><div class="k">업체·비용</div><div class="v">' +
-          esc((r.vendor || '자체 수리') + ' · ' + won(r.cost) + (r.costMemo ? ' (' + r.costMemo + ')' : '') +
-            (r.settle && r.settle !== '해당없음' ? '  [정산: ' + r.settle + ']' : '')) + '</div></div>' +
-      '</div>' +
-
-      '<div class="rp-sec">5. 재발 방지 점검 포인트</div>' +
-      '<table class="rp-tbl">' +
-        '<colgroup><col style="width:16mm"><col></colgroup>' +
-        '<tr><th>순번</th><th>점검 내용</th></tr>' +
-        preventList(r).map(function (t, i) {
-          return '<tr><th>' + (i + 1) + '</th><td>' + esc(t) + '</td></tr>';
+    /* 1. 조치 순서 및 결과 */
+    var stepsTbl =
+      '<table class="rp-tbl rp-steps">' +
+        '<colgroup><col style="width:22mm"><col><col style="width:40mm"></colgroup>' +
+        '<tr><th>단계</th><th>세부 조치</th><th>결과</th></tr>' +
+        reportSteps(r).map(function (s, i) {
+          return '<tr><td>조치 ' + (i + 1) + '</td><td>' + esc(s.act) + '</td><td>' + esc(s.res) + '</td></tr>';
         }).join('') +
-      '</table>' +
+      '</table>';
 
-      reportFoot(r, 1, totalPages) +
-      '</div>';
+    var out = '';
+    pages.forEach(function (list, pi) {
+      var cells = list.map(function (p, i) { return reportPhotoCell(p, pi * 6 + i + 1); });
+      if (!cells.length) {
+        cells.push('<div class="rp-pcell empty"><div class="im"><span class="none">첨부된 사진이 없습니다</span></div>' +
+          '<div class="cap"><b>사진</b>기록 화면에서 카메라·사진 버튼으로 붙일 수 있습니다</div></div>');
+      }
+      if (!boxPut && cells.length < 6) { cells.push(reportConfirmCell(r)); boxPut = true; }
+      while (cells.length % 3) cells.push('<div class="rp-pcell empty"></div>');
+      var grid = '<div class="rp-phgrid">' + cells.join('') + '</div>';
 
-    var page2 = '';
-    if (sp.rest.length) {
-      page2 = '<div class="rp-sheet rp-p2">' +
-        '<div class="rp-cont">3. 사진 및 부위 설명 — 계속<small>' + esc(r.id) + ' · ' + esc(r.equip) +
-          ' · 사진 ' + photos.length + '장 중 ' + sp.rest.length + '장</small></div>' +
-        '<table class="rp-tbl"><colgroup><col style="width:20mm"><col><col style="width:20mm"><col style="width:34mm"></colgroup>' +
-          '<tr><th>설비명</th><td>' + esc(r.equip) + '</td><th>수리 일자</th><td>' + dstr(r.date) + '</td></tr>' +
-          '<tr><th>진행 상태</th><td>' + st + '</td><th>수리 업체</th><td>' + esc(r.vendor || '-') + '</td></tr>' +
-          '<tr><th>기록번호</th><td>' + esc(r.id) + '</td><th>비용</th><td>' + won(r.cost) + '</td></tr>' +
-        '</table>' +
-        '<div class="rp-photos" style="margin-top:3mm">' + sp.rest.map(function (p, i) {
-          return '<div class="rp-photo">' +
-            '<div class="im">' + (p.thumb || p.url ? '<img src="' + esc(p.thumb || p.url) + '" alt="사진 ' + (i + 5) + '">' : '<span class="none">사진 없음</span>') + '</div>' +
-            '<div class="cap"><b>' + roleLabel(p) + ' · 사진 ' + (i + 1 + sp.p1.length) + '</b> · ' + esc(p.name || '') + '</div>' +
-            '</div>';
-        }).join('') + '</div>' +
-        '<div class="rp-foot"><div class="note">※ 사진이 많아 2쪽으로 나누어 실었습니다. 1쪽의 개요·조치 내역과 함께 보관하세요.</div>' +
-          '<div class="pg">2 / 2</div></div>' +
-        '</div>';
-    }
-    return page1 + page2;
+      if (pi === 0) {
+        out += '<div class="rp-sheet rp-p1">' +
+          reportHead(r, 1, totalPages) + meta +
+          '<div class="rp-sec">1. 조치 순서 및 결과</div>' + stepsTbl +
+          '<div class="rp-sec">2. 수리 사진 <small>(작업 전 → 교체 → 완료)</small></div>' + grid +
+          reportFoot(r, 1, totalPages) + '</div>';
+      } else {
+        out += '<div class="rp-sheet rp-p2">' +
+          reportHead(r, pi + 1, totalPages) + grid +
+          reportFoot(r, pi + 1, totalPages) + '</div>';
+      }
+    });
+    return out;
   }
 
   var reportId = null;
@@ -6097,6 +6188,7 @@ a.telbtn .ic{width:13px;height:13px}
         if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
       });
     });
+    $('#rpMerge').addEventListener('click', function () { rpApply('merge'); });
     $('#rpAppend').addEventListener('click', function () { rpApply('append'); });
     $('#rpReplace').addEventListener('click', function () { rpApply('replace'); });
     $('#fVendor').addEventListener('input', function () { form.vendor = this.value; });
