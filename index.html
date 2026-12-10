@@ -228,6 +228,25 @@ h1,h2,h3,p{margin:0}
 /* ---------------- 폼 ---------------- */
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field>label{font-size:11.5px;font-weight:800;color:#6B7B90;letter-spacing:-.005em}
+/* ---------------- 보고서체 채우기 (2026-12-10) ---------------- */
+.lbl-row{display:flex;align-items:center;gap:8px;min-width:0}
+.lbl-row>label{font-size:11.5px;font-weight:800;color:#6B7B90;letter-spacing:-.005em;min-width:0}
+.rpfill{
+  margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  min-height:30px;padding:0 10px;border-radius:999px;border:1px solid #D9E5F7;background:#F3F8FF;
+  color:#2E63E6;font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:none;transition:background .12s,transform .12s;
+}
+.rpfill:active{transform:scale(.97);background:#E5EEFD}
+.rpfill .ic{width:13px;height:13px;stroke-width:1.85;color:#2E63E6}
+.rpfill.hd{min-height:27px;padding:0 9px;font-size:11px;margin-left:8px}
+.rp-prev{
+  border:1px solid var(--line2);background:#F8FAFD;border-radius:11px;padding:10px 11px;
+  font-size:13px;line-height:1.62;font-weight:600;color:var(--ink2);
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;
+}
+.rp-prev .k{display:block;font-size:10.5px;font-weight:800;color:#8E9BAE;margin:0 0 3px}
+.rp-prev .k+.k{margin-top:10px}
 input[type=text],input[type=number],input[type=date],input[type=password],input[type=url],input[type=tel],select,textarea{
   width:100%;min-height:44px;border:1px solid var(--line3);border-radius:11px;background:#fff;
   padding:9px 11px;font-size:16px;font-weight:600;outline:none;color:var(--ink);
@@ -879,6 +898,7 @@ a.telbtn .ic{width:13px;height:13px}
   <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 8.4V3.8h10v4.6"/><path d="M6.4 17.6H4.8a1.6 1.6 0 0 1-1.6-1.6v-5a1.6 1.6 0 0 1 1.6-1.6h14.4a1.6 1.6 0 0 1 1.6 1.6v5a1.6 1.6 0 0 1-1.6 1.6h-1.6"/><rect x="7" y="14" width="10" height="6.2" rx="1.2"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.8 12.4 9.6 17.2 19.2 6.8"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10.6 3.6 12.2 8l4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4L4.6 9.6 9 8z"/><path d="M17.6 14.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.2A8.2 8.2 0 0 0 6.2 6.6L3.8 8.9"/><path d="M3.8 4.6v4.3h4.3"/><path d="M4 12.8A8.2 8.2 0 0 0 17.8 17.4l2.4-2.3"/><path d="M20.2 19.4v-4.3h-4.3"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3.2 20 7.5v9L12 20.8 4 16.5v-9z"/><path d="M4 7.5l8 4.4 8-4.4M12 11.9v8.9"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.8 20.2c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/></symbol>
@@ -1065,7 +1085,12 @@ a.telbtn .ic{width:13px;height:13px}
         </div>
         <p class="hint" style="margin-top:9px">설비/구역을 고르면 그 설비에 맞는 증상만 나옵니다. 목록에 없으면 <b>[➕ 직접입력]</b>으로 넣으세요 — 넣은 증상은 그 설비에서 다음에도 바로 고를 수 있습니다.</p>
         <div class="field" style="margin-top:9px">
-          <label for="fSymptomMemo">증상 상세 (선택)</label>
+          <div class="lbl-row">
+            <label for="fSymptomMemo">증상 상세 (선택)</label>
+            <button type="button" class="rpfill" id="btnRpSymptom" data-rpfill="symptom"
+                    aria-label="증상 상세를 보고서체 문구로 채우기">
+              <svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>보고서체 채우기</button>
+          </div>
           <textarea id="fSymptomMemo" placeholder="예) 온도 표시가 -40℃로 튀고 실제 온도와 다름"></textarea>
         </div>
       </div>
@@ -1075,6 +1100,9 @@ a.telbtn .ic{width:13px;height:13px}
       <div class="card-h">
         <h2><svg class="ic"><use href="#i-tool"/></svg>조치 내역</h2>
         <span class="sp">여러 개 선택 가능</span>
+        <button type="button" class="rpfill hd" id="btnRpBoth" data-rpfill="both"
+                aria-label="증상 상세와 조치 메모를 보고서체로 한꺼번에 채우기">
+          <svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>두 칸 함께</button>
       </div>
       <div class="card-b">
         <div class="picks" id="actionPicks"></div>
@@ -1086,7 +1114,12 @@ a.telbtn .ic{width:13px;height:13px}
         </div>
         <p class="hint" style="margin-top:9px">목록에 없으면 <b>[➕ 직접입력]</b>으로 넣으세요 — 넣은 조치는 다음에도 바로 고를 수 있습니다.</p>
         <div class="field" style="margin-top:9px">
-          <label for="fActionMemo">조치 메모</label>
+          <div class="lbl-row">
+            <label for="fActionMemo">조치 메모</label>
+            <button type="button" class="rpfill" id="btnRpAction" data-rpfill="action"
+                    aria-label="조치 메모를 보고서체 문구로 채우기">
+              <svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg>보고서체 채우기</button>
+          </div>
           <textarea id="fActionMemo" placeholder="예) 센서 케이블 단자 풀림 확인 → 재체결 후 24시간 측정값 정상"></textarea>
         </div>
       </div>
@@ -1385,6 +1418,25 @@ a.telbtn .ic{width:13px;height:13px}
       <button class="btn btn-soft" id="detailPreview"><svg class="ic ic-sm"><use href="#i-doc"/></svg>보고서 미리보기</button>
       <button class="btn btn-soft" id="detailPrint"><svg class="ic ic-sm"><use href="#i-printer"/></svg>보고서 인쇄</button>
       <button class="btn btn-ok" id="detailExcel"><svg class="ic ic-sm"><use href="#i-chart"/></svg>엑셀 보고서</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 보고서체 채우기 확인 (2026-12-10) ============================ -->
+<div class="ov hidden" id="rpOv">
+  <div class="sheet" style="max-width:470px">
+    <div class="sheet-h">
+      <h3><svg class="ic"><use href="#i-spark"/></svg>보고서체 문구</h3>
+      <button class="x" data-close="rpOv" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <p class="hint" id="rpOvMsg" style="font-size:12.5px;color:#5D6D82;font-weight:700;margin-bottom:9px">이미 적힌 내용이 있습니다. 보고서체 문구로 바꿀까요?</p>
+      <div class="rp-prev" id="rpOvPrev"></div>
+    </div>
+    <div class="sheet-f" id="rpOvFoot">
+      <button class="btn" data-close="rpOv" id="rpCancel">취소</button>
+      <button class="btn btn-soft" id="rpAppend">뒤에 이어 붙이기</button>
+      <button class="btn btn-primary" id="rpReplace">새 문구로 바꾸기</button>
     </div>
   </div>
 </div>
@@ -1722,7 +1774,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.5.5 · 2026-12-08';
+  var VERSION = 'v2.5.6 · 2026-12-10';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -2079,6 +2131,212 @@ a.telbtn .ic{width:13px;height:13px}
     var keep = (extra || []).slice();
     var hid = (DB && DB.hiddenItems && DB.hiddenItems.symptom) || [];
     return list.filter(function (s) { return keep.indexOf(s) >= 0 || hid.indexOf(s) < 0; });
+  }
+
+  /* ============================================================ 보고서체 자동 완성 (2026-12-10)
+     유료 AI 키 없이, 화면에서 고른 값만으로 공문·보고서체 문장을 조립한다.
+     문장 규칙은 이 블록 안에만 있다 — 단위 테스트도 이 블록만 떼어 쓴다. */
+  /* RP-PHRASE-BEGIN */
+  var RP_SEL = { symptom: '#fSymptomMemo', action: '#fActionMemo' };
+  var RP_LBL = { symptom: '증상 상세', action: '조치 메모' };
+
+  function rpStr(iv) { return String(iv == null ? '' : iv).replace(/\s+/g, ' ').trim(); }
+
+  /* 끝 글자의 받침 번호(0 = 받침 없음). 한글은 유니코드로, 숫자·영문은 읽는 소리로 판정한다.
+     판정할 수 없는 글자(기호 등)면 null. */
+  var RP_NUM_JONG = { '0': 21, '1': 8, '2': 0, '3': 16, '4': 0, '5': 0, '6': 1, '7': 8, '8': 8, '9': 0 };
+  var RP_LAT_JONG = {
+    A: 0, B: 0, C: 0, D: 0, E: 0, F: 26, G: 0, H: 0, I: 0, J: 0, K: 0, L: 8, M: 16,
+    N: 4, O: 0, P: 0, Q: 0, R: 8, S: 0, T: 0, U: 0, V: 0, W: 0, X: 0, Y: 0, Z: 0
+  };
+  function rpJong(word) {
+    var t = rpStr(word).replace(/[)\]}>」』"'”’]+$/, '');
+    if (!t) return null;
+    var ch = t.charAt(t.length - 1), c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28;
+    if (RP_NUM_JONG[ch] !== undefined) return RP_NUM_JONG[ch];
+    if (/[A-Za-z]/.test(ch)) return RP_LAT_JONG[ch.toUpperCase()];
+    return null;
+  }
+  /* 받침이 있으면 j1, 없으면 j2. 판정이 어려운 글자는 받침 없는 쪽(j2)으로 둔다. */
+  function rpJosa(word, j1, j2) {
+    var n = rpJong(word);
+    return (n === null || n === 0) ? j2 : j1;
+  }
+  /* '으로 / 로' — ㄹ 받침은 '로' */
+  function rpJosaRo(word) {
+    var n = rpJong(word);
+    return (n === null || n === 0 || n === 8) ? '로' : '으로';
+  }
+
+  /* 설비 이름 — 현장에서 부르는 이름 그대로, 모나카는 '1호기'로 읽어 준다 */
+  function rpEquipName(equip) {
+    var e = rpStr(equip);
+    if (!e) return '';
+    var m = /^모나카\s*([1-9])$/.exec(e);
+    return m ? '모나카 ' + m[1] + '호기' : e;
+  }
+  /* 현장 보수·공사 문장에서만 '구역'을 붙인다 — 이미 구역 이름이면 그대로 */
+  var RP_PLAIN_ZONE = ['수도', '전기'];
+  function rpZoneName(equip) {
+    var e = rpEquipName(equip);
+    if (!e) return '';
+    if (RP_PLAIN_ZONE.indexOf(e) >= 0) return e;
+    if (/(구역|실|동|호기|창고|장|라인)$/.test(e)) return e;
+    return e + ' 구역';
+  }
+
+  /* 사용 부품 — '부품명(규격) 2개' 꼴로 */
+  function rpPartText(p) {
+    var nm = rpStr(p && p.name), sp = rpStr(p && p.spec), qt = rpStr(p && p.qty);
+    if (!nm && !sp) return '';
+    var t = (nm && sp) ? nm + '(' + sp + ')' : (nm || sp);
+    if (qt) t = t + ' ' + (/개$/.test(qt) ? qt : qt + '개');
+    return t;
+  }
+  function rpPartsText(parts) {
+    return (parts || []).map(rpPartText).filter(Boolean).join(', ');
+  }
+  function rpDateText(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rpStr(iso));
+    return m ? (Number(m[2]) + '월 ' + Number(m[3]) + '일') : rpStr(iso);
+  }
+
+  /* ---- 1) 증상 상세 문장 ------------------------------------------------
+     설비 수리 : 「{설비} 가동 중 (원인)로 인한 {증상} 증상이 확인되어 원인 점검 및 수리를 진행함.」
+     현장 보수·공사 : 「{구역} (원인)로 인한 {증상}이 확인되어 {작업 구분}를 진행함.」 */
+  function rpSymptomSentence(st) {
+    st = st || {};
+    var equip = rpEquipName(st.equip);
+    var syms = (st.symptoms || []).map(rpStr).filter(Boolean);
+    if (!equip || !syms.length) return '';
+    var cause = rpStr(st.cause);
+    var kind = rpStr(st.workKind) || '설비 수리';
+    var due = cause ? cause + rpJosaRo(cause) + ' 인한 ' : '';
+    var list = syms.join(' · ');
+    if (kind === '설비 수리') {
+      return equip + ' 가동 중 ' + due + list + ' 증상이 확인되어 원인 점검 및 수리를 진행함.';
+    }
+    var last = syms[syms.length - 1];
+    return rpZoneName(equip) + ' ' + due + list + rpJosa(last, '이', '가') + ' 확인되어 ' +
+      kind + rpJosa(kind, '을', '를') + ' 진행함.';
+  }
+
+  /* ---- 2) 조치 메모 문장 ------------------------------------------------
+     「자체 점검 후 부품 교체(부품 1개) 조치를 완료하였으며, 시운전 결과 정상 복구 확인됨.」 */
+  function rpActionSentence(st) {
+    st = st || {};
+    var actions = (st.actions || []).map(rpStr).filter(Boolean);
+    var partsT = rpPartsText(st.parts);
+    if (!actions.length && !partsT) return '';
+    var repair = rpStr(st.repairType);
+    var vendor = rpStr(st.vendor);
+    var selfName = repair === '자체 수리' || /^자체\s*수리$/.test(vendor);
+    var ext = !selfName && (repair === '외주' || !!vendor);
+    var open = '현장 점검 후 ';
+    if (ext && vendor) open = vendor + rpJosa(vendor, '과', '와') + ' 연계하여 ';
+    else if (ext) open = '외주 업체를 통해 ';
+    else if (selfName) open = '자체 점검 후 ';
+
+    var act = actions.length ? actions.join(' · ') : '부품 교체';
+    var head = act + (partsT ? '(' + partsT + ')' : '');
+    var body = /조치$/.test(act) ? head + '를 ' : head + ' 조치를 ';
+
+    var result = rpStr(st.result);
+    var site = (rpStr(st.workKind) || '설비 수리') !== '설비 수리';
+    var hold = rpStr(st.holdReason), due = rpStr(st.dueDate);
+    var tail;
+    if (result === '정상 복구') {
+      tail = '완료하였으며, ' + (site ? '현장 확인 결과 정상 마감 확인됨.' : '시운전 결과 정상 복구 확인됨.');
+    } else if (result === '임시 조치') {
+      tail = '실시하였으며, 현재 임시 조치 상태로 운전 중이며 추후 본 수리 예정임.';
+    } else if (result === '부품 주문 필요') {
+      tail = '실시하였으며, 향후 부품 입고 후 본 수리 진행 예정임.';
+    } else {
+      tail = hold ? '실시함.' : '완료함.';
+    }
+
+    var out = open + body + tail;
+    if (hold) {
+      out += ' 현재 ' + hold + rpJosaRo(hold) + ' 작업이 보류 중' +
+        (due ? '이며, ' + rpDateText(due) + '까지 마무리할 예정임.' : '임.');
+    } else if (due && result !== '정상 복구') {
+      out += ' ' + rpDateText(due) + '까지 마무리할 예정임.';
+    }
+    var worker = rpStr(st.worker);
+    if (worker) out += ' 작업은 ' + worker + rpJosa(worker, '이', '가') + ' 담당함.';
+    return out;
+  }
+  /* RP-PHRASE-END */
+
+  /* ---- 화면에서 채우기 (버튼 → 확인 팝업 → 입력칸) ---- */
+  var rpPending = null;
+  function rpFormState() {
+    return {
+      equip: form.equip, workKind: form.workKind,
+      symptoms: form.symptoms.slice(), cause: form.cause,
+      actions: form.actions.slice(),
+      parts: form.parts.map(function (pt) {
+        return { name: pt.name || '', spec: pt.spec || '', qty: pt.qty || '' };
+      }),
+      repairType: form.repairType, vendor: form.vendor, result: form.result,
+      holdReason: form.holdReason, dueDate: form.dueDate,
+      worker: form.worker, status: form.status
+    };
+  }
+  /* 채운 문장이 한눈에 보이게 입력칸 높이를 글 길이에 맞춘다 (최대 400px) */
+  function rpAutoGrow(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.height = 'auto';
+    if (!el.value) { el.style.height = ''; return; }
+    el.style.height = Math.min(el.scrollHeight + 2, 400) + 'px';
+  }
+  function rpWrite(keys, texts, mode) {
+    keys.forEach(function (k) {
+      var el = $(RP_SEL[k]);
+      if (!el) return;
+      var cur = String(el.value || '');
+      el.value = (mode === 'append' && cur.trim())
+        ? cur.replace(/\s+$/, '') + ' ' + texts[k]
+        : texts[k];
+      rpAutoGrow(el);
+      el.dispatchEvent(new Event('input', { bubbles: true }));   /* 자동 저장·미리보기와 바로 연동 */
+    });
+    rpPending = null;
+    toast(mode === 'append' ? '보고서체 문구를 뒤에 이어 붙였습니다' : '보고서체 문구를 채웠습니다 — 필요하면 그대로 고치세요');
+  }
+  function rpApply(mode) {
+    $('#rpOv').classList.add('hidden');
+    if (!rpPending) return;
+    rpWrite(rpPending.keys, rpPending.texts, mode);
+  }
+  function fillReportPhrase(which) {
+    var st = rpFormState();
+    var want = which === 'both' ? ['symptom', 'action'] : [which];
+    var texts = {};
+    want.forEach(function (k) {
+      var t = k === 'symptom' ? rpSymptomSentence(st) : rpActionSentence(st);
+      if (t) texts[k] = t;
+    });
+    var keys = Object.keys(texts);
+    if (!keys.length) {
+      toast('설비와 증상(또는 조치)을 먼저 골라 주세요');
+      if (which !== 'action') scrollTo('#symptomPicks');
+      return;
+    }
+    var asking = keys.filter(function (k) {
+      var el = $(RP_SEL[k]);
+      return !!(el && String(el.value || '').trim());
+    });
+    if (!asking.length) { rpWrite(keys, texts, 'replace'); return; }   /* 빈 칸은 묻지 않고 바로 */
+    rpPending = { keys: keys, texts: texts };
+    $('#rpOvPrev').innerHTML = keys.map(function (k) {
+      return '<span class="k">' + esc(RP_LBL[k]) + '</span>' + esc(texts[k]);
+    }).join('');
+    $('#rpOvMsg').textContent = '이미 적힌 내용이 있습니다. 보고서체 문구로 바꿀까요?';
+    clearTimeout(toastTimer);                                  /* 앞 토스트가 팝업을 가리지 않게 */
+    if ($('#toast')) $('#toast').classList.remove('on');
+    $('#rpOv').classList.remove('hidden');
   }
 
   function normalizeRecord(r) {
@@ -2738,6 +2996,7 @@ a.telbtn .ic{width:13px;height:13px}
     $('#fDate').value = form.date;
     $('#fSymptomMemo').value = form.symptomMemo;
     $('#fActionMemo').value = form.actionMemo;
+    rpAutoGrow($('#fSymptomMemo')); rpAutoGrow($('#fActionMemo'));
     $('#fVendor').value = form.vendor;
     $('#fCost').value = form.cost;
     $('#fReplaced').value = form.replaced;
@@ -5820,6 +6079,19 @@ a.telbtn .ic{width:13px;height:13px}
     $('#fDate').addEventListener('change', function () { form.date = this.value || todayISO(); $('#formMode').textContent = dstr(form.date) + (form.id ? ' · 수정 중 · ' + form.id : ''); });
     $('#fSymptomMemo').addEventListener('input', function () { form.symptomMemo = this.value; updateSaveHint(); });
     $('#fActionMemo').addEventListener('input', function () { form.actionMemo = this.value; });
+
+    /* 보고서체 채우기 버튼 (2026-12-10) — 카드 접기와 겹치지 않게 전파를 막는다 */
+    $$('[data-rpfill]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        fillReportPhrase(b.dataset.rpfill);
+      });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+      });
+    });
+    $('#rpAppend').addEventListener('click', function () { rpApply('append'); });
+    $('#rpReplace').addEventListener('click', function () { rpApply('replace'); });
     $('#fVendor').addEventListener('input', function () { form.vendor = this.value; });
     $('#fCost').addEventListener('input', function () { form.cost = this.value; });
     $('#fReplaced').addEventListener('input', function () { form.replaced = this.value; });
