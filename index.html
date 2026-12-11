@@ -1768,7 +1768,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.5.9 · 2026-12-10';
+  var VERSION = 'v2.6.0 · 2026-12-11';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -1955,7 +1955,12 @@ a.telbtn .ic{width:13px;height:13px}
     return p[0] + '. ' + pad(+p[1]) + '. ' + pad(+p[2]) + '.(' + '일월화수목금토'[d.getDay()] + ')';
   }
   function dshort(iso) { var p = (iso || '').split('-'); return p.length === 3 ? (+p[1]) + '.' + pad(+p[2]) : iso; }
-  function nowStamp() { var d = new Date(); return isoOf(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  /* 시각은 초까지 남긴다 — 분 단위였을 때는 두 기기가 같은 분에 고치면
+     updatedAt 문자열이 같아져 다른 기기의 수정이 영영 무시됐다(R5 · v2.6.0). */
+  function nowStamp() {
+    var d = new Date();
+    return isoOf(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
   function uid(p) { return (p || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
   function won(n) { var v = Number(n) || 0; return v ? v.toLocaleString('ko-KR') + '원' : '-'; }
   function wonPlain(n) { var v = Number(n) || 0; return v ? v.toLocaleString('ko-KR') : '-'; }
@@ -2544,6 +2549,7 @@ a.telbtn .ic{width:13px;height:13px}
     DB.updatedAt = nowStamp();
     try {
       localStorage.setItem(LS_DB, JSON.stringify(DB));
+      scheduleAuxPush();          /* 설비 목록·업체·부품 등 공용 목록이 바뀌면 시트로 (v2.6.0) */
       return true;
     } catch (e) {
       flashSave('space');
@@ -3682,12 +3688,24 @@ a.telbtn .ic{width:13px;height:13px}
   }
 
   /* ------------------------------------------------------------ 기록 저장 */
+  /* 기록 번호 — 예전에는 「RP-날짜-그 날 몇 번째」라 기기마다 따로 세어, 같은 날 두 기기에서
+     만들면 번호가 겹치고 시트에서는 뒤에 쓴 기록이 앞 기록 줄을 덮어썼다(R1 · v2.6.0).
+     이제 날짜 뒤에 「시분-초 + 임의 두 글자」를 붙여, 두 기기가 같은 초에 만들어도 겹치지 않는다.
+     RP-20261211-1435-12-a7  (사람이 읽어도 날짜와 시각이 그대로 보인다) */
+  function randTok(n) {
+    var s = '';
+    while (s.length < n) s += Math.random().toString(36).slice(2);
+    return s.slice(0, n);
+  }
   function nextId(date) {
-    var pre = 'RP-' + date.replace(/-/g, '');
-    var n = DB.records.filter(function (r) { return r.id && r.id.indexOf(pre) === 0; }).length + 1;
-    var id = pre + '-' + pad(n);
-    while (DB.records.some(function (r) { return r.id === id; })) { n++; id = pre + '-' + pad(n); }
-    return id;
+    var pre = 'RP-' + String(date || todayISO()).replace(/-/g, '');
+    var d = new Date();
+    var stamp = pad(d.getHours()) + pad(d.getMinutes()) + '-' + pad(d.getSeconds());
+    for (var i = 0; i < 60; i++) {
+      var id = pre + '-' + stamp + '-' + randTok(2);
+      if (!DB.records.some(function (r) { return r.id === id; })) return id;
+    }
+    return pre + '-' + stamp + '-' + String(Date.now()).slice(-5);
   }
 
   function cleanParts() {
@@ -3793,9 +3811,28 @@ a.telbtn .ic{width:13px;height:13px}
     });
   }
 
+  /* 시트로 보낼 기록 — 사진의 축소본(thumb)이 아직 dataURL 이면 그 글자만 수십만 자라
+     시트 한 칸(50,000자)을 넘기고 기록이 조용히 안 올라간다(R2 · v2.6.0).
+     그래서 보낼 때는 data: 썸네일을 빼고 보낸다 — 원본 사진은 드라이브 주소(url)로 남고,
+     이 기기 저장소에는 미리보기(thumb)가 그대로 남는다. */
+  function remoteRecord(rec) {
+    if (!rec) return rec;
+    var copy = {};
+    Object.keys(rec).forEach(function (k) { copy[k] = rec[k]; });
+    copy.photos = (rec.photos || []).map(function (p) {
+      var q = { id: p.id, name: p.name, role: p.role, url: p.url || '', drive: !!p.url };
+      if (p.driveId) q.driveId = p.driveId;
+      var th = String(p.thumb || '');
+      if (th && th.indexOf('data:') !== 0) q.thumb = th;
+      return q;
+    });
+    return copy;
+  }
+  function apiSave(rec) { return api('save', { record: remoteRecord(rec) }); }
+
   function saveRemote(rec) {
     if (!syncReady()) return;
-    api('save', { record: rec }).then(function (res) {
+    apiSave(rec).then(function (res) {
       if (res && res.ok) {
         setSyncState('blue', '시트 동기화');
         /* 이 기록까지는 시트에 들어갔으니 수동 저장이 다시 보내지 않도록 표시해 둔다 */
@@ -3837,7 +3874,7 @@ a.telbtn .ic{width:13px;height:13px}
     var chain = Promise.resolve();
     list.forEach(function (r) {
       chain = chain.then(function () {
-        return api('save', { record: r }).then(function (res) {
+        return apiSave(r).then(function (res) {
           if (res && res.ok) { sent++; markSynced(r); return; }
           throw new Error('not ok');
         });
@@ -3943,7 +3980,7 @@ a.telbtn .ic{width:13px;height:13px}
     var q = getQueue();
     if (!q.length) return Promise.resolve({ sent: 0, left: 0 });
     if (!syncReady()) return Promise.resolve({ sent: 0, left: q.length, reason: 'no-sync' });
-    var sent = 0;
+    var sent = 0, touched = {};
     var chain = Promise.resolve();
     q.forEach(function (item) {
       chain = chain.then(function () {
@@ -3962,6 +3999,7 @@ a.telbtn .ic{width:13px;height:13px}
               });
             }
             setQueue(getQueue().filter(function (x) { return x.id !== item.id; }));
+            if (rec) touched[rec.id] = 1;
             sent++;
           } else { throw new Error('not ok'); }
         });
@@ -3974,6 +4012,12 @@ a.telbtn .ic{width:13px;height:13px}
     });
     return chain.then(function () {
       persist(true);
+      /* 사진이 드라이브 주소로 바뀌었으니 그 기록을 시트에 다시 올린다 —
+         예전에는 사진이 늦게 올라가면 사람이 [저장]을 한 번 더 눌러야 기록이 갔다(R2 · v2.6.0) */
+      Object.keys(touched).forEach(function (id) {
+        var rec = DB.records.filter(function (r) { return r.id === id; })[0];
+        if (rec) saveRemote(rec);
+      });
       var left = queueLength();
       if (sent) { toast('사진 ' + sent + '장 업로드 완료' + (left ? ' · ' + left + '장 남음' : '')); renderQueue(); }
       return { sent: sent, left: left };
@@ -4026,6 +4070,192 @@ a.telbtn .ic{width:13px;height:13px}
       if (full && !p.url) enqueuePhoto(rec, p, full);
     });
     updateBadges();
+  }
+
+  /* ------------------------------------------------------------ 지운 기록 (v2.6.0 · R3)
+     예전에는 지우기가 이 기기에서만 일어나, 시트 삭제가 실패하면 다음 동기화에 그 기록이
+     되살아났고 다른 기기는 계속 들고 있었다. 그래서
+       ① 지운 번호를 이 기기에 남겨 두고(tombstone) 시트에서 지워질 때까지 다시 보내며,
+       ② 시트 목록에 같은 번호가 다시 와도 받지 않고,
+       ③ 시트가 알려 주는 「지운 번호」로 다른 기기에서도 함께 사라지게 한다. */
+  var DEL_KEY = 'tgd_repair_del_v1', DEL_KEEP_DAYS = 60;
+  function delStore() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(DEL_KEY) || 'null'); } catch (e) { o = null; }
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function setDelStore(o) { try { localStorage.setItem(DEL_KEY, JSON.stringify(o)); } catch (e) {} }
+  function deletedIds() { return Object.keys(delStore()); }
+  function isDeleted(id) { return !!(id && delStore()[id]); }
+  function markDeleted(id) {
+    if (!id) return;
+    var o = delStore();
+    if (!o[id]) { o[id] = { at: nowStamp(), ok: 0 }; setDelStore(o); }
+  }
+  function markDeleteDone(id) {
+    var o = delStore();
+    if (o[id]) { o[id].ok = 1; o[id].okAt = nowStamp(); setDelStore(o); }
+  }
+  function pruneDeleted() {
+    var o = delStore(), today = todayISO();
+    Object.keys(o).forEach(function (id) {
+      var at = String((o[id] || {}).at || '').slice(0, 10);
+      if (at && daysBetween(at, today) > DEL_KEEP_DAYS) delete o[id];
+    });
+    setDelStore(o);
+  }
+  function pendingDeletes() {
+    var o = delStore();
+    return Object.keys(o).filter(function (id) { return !o[id].ok; });
+  }
+  function flushDeletes() {
+    var ids = pendingDeletes();
+    if (!ids.length) return Promise.resolve({ sent: 0, left: 0, failed: false });
+    if (!syncReady() || navigator.onLine === false) {
+      return Promise.resolve({ sent: 0, left: ids.length, failed: true });
+    }
+    var sent = 0, chain = Promise.resolve();
+    ids.forEach(function (id) {
+      chain = chain.then(function () {
+        return api('delete', { id: id }).then(function (res) {
+          /* 시트에 이미 없는 기록(다른 기기가 먼저 지움)도 지워진 것으로 본다 */
+          if (res && (res.ok || /찾지 못했습니다/.test(String(res.error || '')))) {
+            markDeleteDone(id); sent++;
+          } else { throw new Error('not ok'); }
+        });
+      }).catch(function () { throw new Error('stop'); });
+    });
+    return chain.then(function () {
+      pruneDeleted();
+      return { sent: sent, left: pendingDeletes().length, failed: false };
+    }).catch(function () {
+      return { sent: sent, left: pendingDeletes().length, failed: true };
+    });
+  }
+
+  /* ------------------------------------------------------------ 공용 목록 동기화 (v2.6.0 · R6)
+     설비 목록 · 단골 업체 · 예비 부품 · 정기점검 항목 · 설비 비고 · 미완료 사유는 기록과 달리
+     시트로 가지 않아, 폰에서 더한 것이 PC에 없었다. 시트 「Aux」 탭에 목록별로 JSON 한 줄씩 두고,
+     기기에서 바뀐 목록만 올리고 더 새 값이 있으면 받아 온다. 어느 쪽이 새것인지는
+     마지막으로 주고받은 값과 시각으로 가른다(생산일보 aux 와 같은 방식). */
+  var AUX_KEYS = ['equipments', 'vendors', 'spareParts', 'periodic', 'equipNotes', 'holdReasons'];
+  var AUX_LAST_KEY = 'tgd_repair_auxlast_v1';
+  var AUX_PULL_MS = 60000;
+  var auxReady = false, lastAuxPullAt = 0, auxPushTimer = null;
+
+  function auxLast() {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(AUX_LAST_KEY) || 'null'); } catch (e) { o = null; }
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  }
+  function setAuxLast(o) { try { localStorage.setItem(AUX_LAST_KEY, JSON.stringify(o)); } catch (e) {} }
+  /* 시트에 실을 목록 값 — 설비 비고의 기준 사진은 축소본(dataURL)이라 글자수가 커서 싣지 않고,
+     드라이브 주소가 있는 사진만 함께 보낸다. */
+  function auxValue(key) {
+    if (!DB) return null;
+    if (key === 'equipNotes') {
+      var out = {};
+      Object.keys(DB.equipNotes || {}).forEach(function (k) {
+        var n = DB.equipNotes[k] || {};
+        out[k] = {
+          memo: String(n.memo || ''), warrantyUntil: String(n.warrantyUntil || ''),
+          photos: (n.photos || []).filter(function (p) { return p && p.url; })
+            .map(function (p) { return { id: p.id, name: p.name || '기준 사진', url: p.url }; })
+        };
+      });
+      return out;
+    }
+    return DB[key] === undefined ? null : DB[key];
+  }
+  function auxJson(key) { try { return JSON.stringify(auxValue(key)); } catch (e) { return ''; } }
+
+  /* 시트에서 받은 목록을 이 기기에 앉힌다(모양은 normalizeDB 로 한 번 다듬는다) */
+  function adoptAux(key, value, at) {
+    if (!DB || value === undefined || value === null) return false;
+    var before = auxJson(key);
+    var probe = {};
+    Object.keys(DB).forEach(function (k) { probe[k] = DB[k]; });
+    if (key === 'equipNotes') {
+      var notes = {};
+      Object.keys(value || {}).forEach(function (k) {
+        var v = value[k] || {};
+        var mine = (DB.equipNotes || {})[k] || null;
+        var ph = [], seen = {};
+        (mine ? mine.photos : []).concat(v.photos || []).forEach(function (p, i) {
+          if (!p) return;
+          var id = p.id || ('enph' + k + i);
+          if (seen[id]) return;
+          seen[id] = 1;
+          ph.push({ id: id, name: p.name || '기준 사진', thumb: p.thumb || '', url: p.url || '' });
+        });
+        /* 이 기기에만 있던 사진은 지우지 않고, 시트에 있는 메모·만료일을 따른다 */
+        notes[k] = normalizeEquipNote({ memo: v.memo, warrantyUntil: v.warrantyUntil, photos: ph });
+      });
+      probe.equipNotes = notes;
+    } else {
+      probe[key] = value;
+    }
+    probe = normalizeDB(probe);
+    if (!probe) return false;
+    DB[key] = probe[key];
+    var o = auxLast();
+    o[key] = { json: auxJson(key), at: String(at || nowStamp()) };
+    setAuxLast(o);
+    return auxJson(key) !== before;
+  }
+
+  /* 기기에서 목록이 바뀌면 2초 모아 한 번만 시트로 올린다(입력할 때마다 부르지 않게) */
+  function scheduleAuxPush() {
+    if (DEMO || !DB || !syncReady() || !auxReady) return;
+    if (auxPushTimer) clearTimeout(auxPushTimer);
+    auxPushTimer = setTimeout(function () { auxPushTimer = null; pushAux(false); }, 2000);
+  }
+  function pushAux(force) {
+    if (DEMO || !DB || !syncReady() || navigator.onLine === false) return Promise.resolve(0);
+    var sent = 0, chain = Promise.resolve();
+    AUX_KEYS.forEach(function (key) {
+      var cur = auxJson(key);
+      if (!cur || cur === 'null') return;
+      var prev = auxLast()[key] || {};
+      if (!force && prev.json === cur) return;
+      var at = nowStamp(), val = auxValue(key);
+      chain = chain.then(function () {
+        return api('saveAux', { key: key, value: val, updatedAt: at }).then(function (res) {
+          if (res && res.ok && !res.stale) {
+            var o = auxLast(); o[key] = { json: cur, at: String(res.updatedAt || at) }; setAuxLast(o); sent++;
+          } else if (res && res.ok && res.stale) {
+            /* 시트 쪽이 더 새로움 — 그 값을 받아들인다 */
+            adoptAux(key, res.value, res.updatedAt);
+          }
+        }).catch(function () { /* 다음 기회에 다시 */ });
+      });
+    });
+    return chain.then(function () { return sent; });
+  }
+  function pullAux(force) {
+    if (DEMO || !DB || !syncReady() || navigator.onLine === false) return Promise.resolve(0);
+    var now = Date.now();
+    if (!force && now - lastAuxPullAt < AUX_PULL_MS) return Promise.resolve(0);
+    lastAuxPullAt = now;
+    return api('aux', {}, 'GET').then(function (res) {
+      if (!res || !res.ok) return 0;      /* 서버가 아직 aux 를 모르면(예전 Code.gs) 조용히 쉰다 */
+      auxReady = true;
+      var changed = 0, last = auxLast();
+      AUX_KEYS.forEach(function (key) {
+        var item = (res.aux || {})[key];
+        if (!item || item.value === undefined) return;
+        var mine = last[key] || {};
+        /* 이 기기에서 바꾼 값이 아직 안 올라갔으면 올릴 쪽이 이긴다.
+           한 번도 주고받은 적 없는 키(새 기기)는 시트 값을 따른다. */
+        if (mine.json !== undefined && mine.json !== auxJson(key)) return;
+        if (String(item.updatedAt || '') > String(mine.at || '')) {
+          if (adoptAux(key, item.value, item.updatedAt)) changed++;
+        }
+      });
+      if (changed) { persist(true); refreshAll(); updateAppInfo(); }
+      pushAux(false);                            /* 올릴 것이 있으면 이어서 */
+      return changed;
+    }).catch(function () { return 0; });
   }
 
   /* ------------------------------------------------------------ 상세 보기 */
@@ -4753,11 +4983,19 @@ a.telbtn .ic{width:13px;height:13px}
       '\n\n지운 기록은 되돌릴 수 없습니다.');
     if (!ok) return;
     DB.records = DB.records.filter(function (x) { return x.id !== r.id; });
+    markDeleted(r.id);            /* 시트에서 지워질 때까지 「지운 번호」로 남긴다 — 되살아나지 않게 */
     persist();
     $('#detailOv').classList.add('hidden');
-    toast('기록을 지웠습니다');
     refreshAll();
-    if (syncReady()) api('delete', { id: r.id }).catch(function () {});
+    if (syncReady()) {
+      toast('기록을 지웠습니다');
+      flushDeletes().then(function (res) {
+        if (!res.failed) setSyncState('blue', '시트 동기화');
+        else { setSyncState('warn', '시트 미전송'); toast('시트에는 다음 연결 때 다시 지우기를 시도합니다'); }
+      });
+    } else {
+      toast('기록을 지웠습니다');
+    }
   }
 
   /* ------------------------------------------------------------ 보고서 HTML */
@@ -5576,20 +5814,43 @@ a.telbtn .ic{width:13px;height:13px}
       toast('연결하지 못했습니다 — 배포 주소와 액세스 권한을 확인하세요');
     });
   }
+  /* 어느 쪽 기록이 새것인가 — updatedAt 은 초 단위 문자열이라 그대로 견주면 된다(v2.6.0 · R5).
+     똑같은 값이면: 이 기기 값이 이미 시트에 올라가 있으면 시트(다른 기기) 값이 이기고,
+     아직 못 올린 이 기기 수정이면 이 기기 값을 지킨다. */
+  function remoteWins(remote, local) {
+    var a = String(remote.updatedAt || ''), b = String(local.updatedAt || '');
+    if (a > b) return true;
+    if (a < b) return false;
+    if (JSON.stringify(remote) === JSON.stringify(local)) return false;
+    return String(sheetSynced()[local.id] || '') === b;
+  }
+
   function mergeRemote(res) {
     if (!res || !res.ok || !Array.isArray(res.records)) return 0;
     var byId = {};
     DB.records.forEach(function (r) { byId[r.id] = r; });
-    var added = 0;
+    var added = 0, changed = 0, removed = 0;
     res.records.forEach(function (r) {
       if (!r || !r.id) return;
+      if (isDeleted(r.id)) return;                    /* 이 기기에서 지운 기록은 되살리지 않는다(R3) */
       var rec = normalizeRecord(r);
-      if (!byId[rec.id]) { DB.records.push(rec); added++; }
-      else if ((rec.updatedAt || '') > (byId[rec.id].updatedAt || '')) {
+      var mine = byId[rec.id];
+      if (!mine) { DB.records.push(rec); byId[rec.id] = rec; added++; return; }
+      if (remoteWins(rec, mine)) {
         DB.records = DB.records.map(function (x) { return x.id === rec.id ? rec : x; });
+        byId[rec.id] = rec; changed++;
       }
     });
-    if (added) { persist(true); refreshAll(); }
+    /* 시트가 알려 준 「지운 번호」 — 다른 기기에서 지운 기록은 이 기기에서도 지운다(R3) */
+    if (Array.isArray(res.deleted) && res.deleted.length) {
+      res.deleted.forEach(function (id) {
+        if (!id || !byId[id]) return;
+        DB.records = DB.records.filter(function (x) { return x.id !== id; });
+        delete byId[id]; removed++;
+      });
+    }
+    /* 새로 받은 것도, 다른 기기가 고친 것도 기기에 남기고 화면을 다시 그린다(R4) */
+    if (added || changed || removed) { persist(true); refreshAll(); updateAppInfo(); }
     return added;
   }
 
@@ -5614,6 +5875,8 @@ a.telbtn .ic{width:13px;height:13px}
     api('list', {}).then(function (res) {
       if (!res || !res.ok || !Array.isArray(res.records)) return;
       var added = mergeRemote(res);
+      flushDeletes();                 /* 못 지운 기록이 있으면 다시 지운다 (v2.6.0) */
+      pullAux(false);                 /* 설비 목록·업체·부품 등 공용 목록도 맞춘다 (v2.6.0) */
       lastPullAt = Date.now();
       /* 새로 받은 게 없어도 배지·안내줄은 최신 상태로 맞춰 둔다(시트 동기화 여부) */
       updateBadges(); updateAppInfo();
@@ -5802,6 +6065,7 @@ a.telbtn .ic{width:13px;height:13px}
     /* 시작할 때(boot) 구글 시트에 더 새 기록이 있는지 조용히 한 번 확인한다 — 화면부터 그리고 나서
        (2026-12-08) 시트 주소가 없거나 미리보기면 autoPull 이 알아서 건너뛴다. */
     setTimeout(autoPull, 500);
+    setTimeout(function () { pullAux(true); }, 800);   /* 공용 목록은 먼저 받아 두고 기기 값을 올린다(v2.6.0) */
     if (DEMO && DB.records.length && !sessionStorage.getItem('tgd_demo_seen')) {
       sessionStorage.setItem('tgd_demo_seen', '1');
       setTimeout(function () { toast('샘플 기록 ' + DB.records.length + '건 — 설비 탭에서 바로 확인하세요'); }, 600);
@@ -6362,6 +6626,8 @@ a.telbtn .ic{width:13px;height:13px}
       updateBadges();
       toast('인터넷이 다시 연결됐습니다 — 사진 대기열을 확인하세요');
       if (queueLength()) flushQueue();
+      if (pendingDeletes().length) flushDeletes();
+      pullAux(true);
     });
     window.addEventListener('offline', function () {
       updateBadges();
@@ -6604,6 +6870,17 @@ a.telbtn .ic{width:13px;height:13px}
     processFile: function (file, maxW) { return processFile(file, maxW || 420, 0.7); },
     queueLength: queueLength,
     flushQueue: flushQueue,
+    /* 기록 번호·시트로 보낼 모양 (검증용) */
+    nextId: nextId,
+    remoteRecord: remoteRecord,
+    /* 🗑 지운 기록 재전송 · 🧩 공용 목록 (v2.6.0 · 검증용 핸들) */
+    deleted: {
+      ids: deletedIds, pending: pendingDeletes, flush: flushDeletes, mark: markDeleted, is: isDeleted
+    },
+    aux: {
+      keys: AUX_KEYS, push: pushAux, pull: pullAux, last: auxLast,
+      ready: function () { return auxReady; }, schedule: scheduleAuxPush
+    },
     /* 🔄 창 전환 자동 동기화 — 테스트·검수 핸들 */
     sync: {
       pull: autoPull, busy: function () { return saveBusy; },
