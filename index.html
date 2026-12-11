@@ -4168,6 +4168,24 @@ a.telbtn .ic{width:13px;height:13px}
     return DB[key] === undefined ? null : DB[key];
   }
   function auxJson(key) { try { return JSON.stringify(auxValue(key)); } catch (e) { return ''; } }
+  /* 목록형 값(설비·업체·부품·점기점검·미완료 사유)의 항목 이름표 — 처음 맞추는 기기가
+     자기 것이 사라지지 않게 두 목록을 합질 때 쓴다. */
+  function isAuxList(key) { return key === 'equipments' || key === 'vendors' || key === 'spareParts' || key === 'periodic' || key === 'holdReasons'; }
+  function auxItemKey(key, item) {
+    if (key === 'equipments' || key === 'holdReasons') return String(item || '');
+    if (!item || typeof item !== 'object') return '';
+    if (item.id) return 'id:' + item.id;
+    return 'name:' + String(item.equip || '') + '|' + String(item.name || '');
+  }
+  function unionAux(key, remote, local) {
+    var out = [], seen = {};
+    (Array.isArray(remote) ? remote : []).concat(Array.isArray(local) ? local : []).forEach(function (it) {
+      var k = auxItemKey(key, it);
+      if (!k || seen[k]) return;
+      seen[k] = 1; out.push(it);
+    });
+    return out;
+  }
 
   /* 시트에서 받은 목록을 이 기기에 앉힌다(모양은 normalizeDB 로 한 번 다듬는다) */
   function adoptAux(key, value, at) {
@@ -4249,7 +4267,19 @@ a.telbtn .ic{width:13px;height:13px}
            한 번도 주고받은 적 없는 키(새 기기)는 시트 값을 따른다. */
         if (mine.json !== undefined && mine.json !== auxJson(key)) return;
         if (String(item.updatedAt || '') > String(mine.at || '')) {
-          if (adoptAux(key, item.value, item.updatedAt)) changed++;
+          /* 이 기기가 이 목록을 처음 맞추는 것이면 두 목록을 합친다 —
+             이 기기에만 적어 둔 설비·업체가 다른 기기 목록을 받느라 사라지지 않게. */
+          var first = (mine.json === undefined);
+          var val = (first && isAuxList(key)) ? unionAux(key, item.value, auxValue(key)) : item.value;
+          if (adoptAux(key, val, item.updatedAt)) {
+            changed++;
+            if (first && isAuxList(key)) {
+              /* 합친 결과가 시트와 다르면(이 기기에만 있던 것이 있으면) 시트로도 올린다 */
+              var o = auxLast();
+              o[key] = { json: JSON.stringify(item.value), at: String(item.updatedAt || '') };
+              setAuxLast(o);
+            }
+          }
         }
       });
       if (changed) { persist(true); refreshAll(); updateAppInfo(); }
