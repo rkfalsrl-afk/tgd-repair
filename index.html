@@ -134,6 +134,32 @@ h1,h2,h3,p{margin:0}
 .appbar .badge.danger{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.3);color:#FFC9C4}
 .appbar .badge.blue{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.26);color:#96E8F5}
 
+/* 상단 바 저장 시각 — 생산일보 v54와 같은 모양 (v2.6.2)
+   노란 점 '저장 중…' → 초록 점 '저장 15:32:11' → 파랑 점 '동기화 15:30' → 빨강 점 '저장 실패' */
+.syncclock{
+  display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.085);
+  border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 10px;
+  font-size:11px;font-weight:800;color:#CFDAE8;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.syncclock[hidden]{display:none !important}
+.syncclock .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#60A5FA;
+  box-shadow:0 0 0 2px rgba(96,165,250,.18)}
+.syncclock.saved{color:#D8F7E7}
+.syncclock.saved .dot{background:#34D399;box-shadow:0 0 0 2px rgba(52,211,153,.2)}
+.syncclock.wait{color:#F7D794}
+.syncclock.wait .dot{background:#FBBF24;box-shadow:0 0 0 2px rgba(251,191,36,.2);animation:scPulse 1s ease-in-out infinite}
+.syncclock.err{color:#FECACA;border-color:rgba(248,113,113,.45);background:rgba(185,28,28,.24)}
+.syncclock.err .dot{background:#F87171;box-shadow:0 0 0 2px rgba(248,113,113,.22)}
+@keyframes scPulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(max-width:430px){
+  /* 좁은 폰 — 알약 두 개가 한 줄에 들어가도록 조금 조인다 */
+  .syncclock{padding:3px 8px;font-size:10.5px;gap:4px}
+  .ab-badges{gap:4px}
+  .ab-badges .badge{font-size:10px;padding:3px 7px}
+}
+
 /* ---------------- 배지 ---------------- */
 .badge{
   display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;
@@ -964,7 +990,10 @@ a.telbtn .ic{width:13px;height:13px}
       </div>
       <div class="ab-badges">
         <span class="badge local" id="syncBadge">로컬 저장</span>
-        <span class="badge ok" id="saveBadge">저장됨</span>
+        <!-- v2.6.2 — 마지막 서버 저장·동기화 시각 (첫 자료를 받거나 저장하면 켜진다) -->
+        <span class="syncclock" id="saveBadge" hidden title="마지막으로 구글 시트에 저장·동기화한 시각">
+          <span class="dot" aria-hidden="true"></span><span id="saveBadgeText">동기화 —</span>
+        </span>
         <span class="badge warn hidden" id="offBadge">오프라인</span>
         <span class="badge warn hidden" id="queueBadge">사진 대기 0</span>
       </div>
@@ -1804,7 +1833,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.6.1 · 2026-12-12';
+  var VERSION = 'v2.6.2 · 2026-12-12';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -1815,6 +1844,8 @@ a.telbtn .ic{width:13px;height:13px}
   var SS_SESSION = DEMO ? 'tgd_repair_demo_session_ss' : 'tgd_repair_session_ss';
   var LS_SESSION = DEMO ? 'tgd_repair_demo_session' : 'tgd_repair_session';
   var QS_KEY = DEMO ? 'tgd_repair_demo_queue_v1' : 'tgd_repair_queue_v1';
+  /* 마지막 서버 저장·동기화 시각 (v2.6.2) — 값(기록)은 담지 않고 시각만 남긴다 */
+  var LSCLOCK_KEY = DEMO ? 'tgd_repair_demo_lastclock' : 'tgd_repair_lastclock';
   var DEMO_PIN = window.__TGD_DEMO_PIN__ || '';   /* 확인용 파일에서만 주입된다(배포용에는 PIN 없음) */
 
   var DEFAULT_EQUIP = ['모나카 1', '모나카 2', '모나카 3', '전병', '아이스크림실', '냉동실',
@@ -2663,11 +2694,69 @@ a.telbtn .ic{width:13px;height:13px}
 
   function flashSave(kind) {
     var b = $('#saveBadge'); if (!b) return;
-    if (kind === 'space') { b.className = 'badge danger'; b.textContent = '저장 실패'; return; }
-    b.className = 'badge ok'; b.textContent = '저장됨';
+    /* 기기 저장 공간이 꽉 찼을 때는 빨간 점으로 표시한다 (v2.6.2) */
+    if (kind === 'space') { setSyncClock('error', Date.now(), '이 기기 저장 공간이 부족합니다'); return; }
     b.style.transform = 'scale(1.06)';
     setTimeout(function () { b.style.transform = ''; }, 220);
   }
+
+  /* ------------------------------------------------------------ 저장·동기화 시각 배지 (v2.6.2)
+     다중 기기(폰·PC)에서 "지금 저장된 게 시트에 들어갔나"를 상단에서 눈으로 본다.
+       · 시트 쓰기 시작 → 노란 점 · '저장 중…'
+       · 시트 쓰기 성공 → 초록 점 · '저장 15:32:11'
+       · 시트에서 자료 받음(list) → 파랑 점 · '동기화 15:30'
+       · 시트가 거부·연결 실패 → 빨간 점 · '저장 실패' (사유는 툴팁)
+     마지막 성공 시각은 이 기기에 남겨 새로고침해도 보인다. 값(기록)은 담지 않는다. */
+  function clockText(ts, withSec) {
+    var d = new Date(ts || Date.now());
+    if (isNaN(d.getTime())) return '';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + (withSec ? ':' + p(d.getSeconds()) : '');
+  }
+  function setSyncClock(kind, at, detail) {
+    var el = $('#saveBadge'), tx = $('#saveBadgeText');
+    if (!el || !tx) return;
+    el.hidden = false;
+    el.classList.remove('saved', 'synced', 'wait', 'err');
+    var t = at || Date.now();
+    if (kind === 'saving') {
+      el.classList.add('wait');
+      tx.textContent = '저장 중…';
+      el.title = '구글 시트에 저장하는 중입니다.';
+      return;
+    }
+    if (kind === 'error') {
+      el.classList.add('err');
+      tx.textContent = '저장 실패';
+      el.title = (detail ? detail + ' — ' : '') + '저장하지 못했습니다. 잠시 뒤 다시 [저장]을 눌러 주세요.';
+      return;
+    }
+    var when = new Date(t);
+    var full = isNaN(when.getTime()) ? '' : when.toLocaleString('ko-KR',
+      { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (kind === 'saved') {
+      el.classList.add('saved');
+      tx.textContent = '저장 ' + clockText(t, true);
+      el.title = '마지막으로 구글 시트에 저장한 시각 — ' + full +
+        '\n(폰·PC 어느 기기에서 저장했든 시트에 들어간 시각입니다)';
+    } else {
+      el.classList.add('synced');
+      tx.textContent = '동기화 ' + clockText(t, false);
+      el.title = '마지막으로 구글 시트에서 자료를 받아 온 시각 — ' + full;
+    }
+    try { localStorage.setItem(LSCLOCK_KEY, JSON.stringify({ kind: kind === 'saved' ? 'saved' : 'synced', at: t })); } catch (e) { /* 무시 */ }
+  }
+  /* 새로고침 직후 — 지난번 성공 시각을 먼저 보여 준다(첫 자료를 받으면 새 시각으로 바뀐다) */
+  function restoreSyncClock() {
+    try {
+      var v = JSON.parse(localStorage.getItem(LSCLOCK_KEY) || 'null');
+      if (v && v.at) setSyncClock(v.kind === 'saved' ? 'saved' : 'synced', v.at);
+    } catch (e) { /* 무시 */ }
+  }
+  /* 어느 요청을 '저장'으로 볼 것인가 — 기록을 실제로 바꾸는 요청만.
+     list·aux·ping(읽기)과 uploadPhoto·saveAux(배경 작업)는 저장으로 치지 않아,
+     배지의 '저장 hh:mm:ss'가 사람이 [저장]을 눌러 기록이 들어간 시각을 보여 준다. */
+  var CLOCK_WRITE = { 'save': 1, 'delete': 1 };
   /* 상단 시트 배지 상태를 한 곳에서 바꾼다(수동 저장 결과 표시용) */
   function setSyncState(kind, text) {
     var sb = $('#syncBadge'); if (!sb) return;
@@ -2682,6 +2771,9 @@ a.telbtn .ic{width:13px;height:13px}
     var sb = $('#syncBadge');
     if (syncReady()) { sb.className = 'badge blue'; sb.textContent = '시트 연동'; }
     else { sb.className = 'badge local'; sb.textContent = '로컬 저장'; }
+    /* 시트 주소가 없으면 저장 시각 배지는 보이지 않게 (v2.6.2) — 이 기기에만 저장하는 상태 */
+    var clockEl = $('#saveBadge');
+    if (clockEl && !syncReady()) clockEl.hidden = true;
     $('#offBadge').classList.toggle('hidden', navigator.onLine !== false);
     var qn = queueLength();
     var qb = $('#queueBadge');
@@ -3882,23 +3974,39 @@ a.telbtn .ic{width:13px;height:13px}
     var url = (DB.settings.syncUrl || '').trim();
     if (!url) return Promise.reject(new Error('no sync url'));
     var body = Object.assign({ action: action, pin: DB.settings.pinHash || '', folderId: DB.settings.folderId || '' }, payload || {});
+    /* v2.6.2 — 상단 저장 시각 배지에 쓸 구분(기록을 실제로 바꾸는 요청만 '저장') */
+    var clockWrite = !!CLOCK_WRITE[action];
     if (method === 'GET' || action === 'ping' || action === 'list') {
       var qs = Object.keys(body).filter(function (k) { return k !== 'action' && body[k] !== undefined && k !== 'record'; })
         .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(body[k]); }).join('&');
       return fetch(url + '?action=' + encodeURIComponent(action) + '&' + qs, { method: 'GET', redirect: 'follow' })
-        .then(function (r) { return r.json(); });
+        .then(function (r) { return r.json(); })
+        .then(function (v) {
+          /* 시트에서 자료를 받아 왔다는 것 = 서버와 맞춰졌다는 것 */
+          if (action === 'list' && v && v.ok !== false) setSyncClock('synced', Date.now());
+          return v;
+        });
     }
     /* 저장·사진 올리기처럼 시트를 고치는 요청은 진행 중인 동안 센다 —
        그 사이에 창 전환 자동 동기화가 끼어들지 않게 (2026-12-08) */
     saveBusy++;
+    if (clockWrite) setSyncClock('saving');
     return fetch(url, {
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body)
     }).then(function (r) { return r.json(); }).then(function (v) {
-      saveBusy = Math.max(0, saveBusy - 1); return v;
+      saveBusy = Math.max(0, saveBusy - 1);
+      if (clockWrite) {
+        /* 시트가 거부(ok:false)한 것도 사람에게는 '저장 실패'다 — 사유를 툴팁에 넣는다 */
+        if (v && v.ok === false) setSyncClock('error', Date.now(), (v && (v.message || v.error)) || '');
+        else setSyncClock('saved', Date.now());
+      }
+      return v;
     }, function (e) {
-      saveBusy = Math.max(0, saveBusy - 1); throw e;
+      saveBusy = Math.max(0, saveBusy - 1);
+      if (clockWrite) setSyncClock('error', Date.now(), (e && e.message) || '');
+      throw e;
     });
   }
 
@@ -6215,6 +6323,7 @@ a.telbtn .ic{width:13px;height:13px}
     $('#tabbar').classList.remove('hidden');
     if (!form) form = newForm();
     fillForm();
+    restoreSyncClock();          /* 새로고침해도 지난번 저장·동기화 시각이 먼저 보이게 (v2.6.2) */
     updateBadges();
     updateAppInfo();
     setTab(tab);
@@ -7071,6 +7180,14 @@ a.telbtn .ic{width:13px;height:13px}
       at: function () { return lastPullAt; }, setAt: function (v) { lastPullAt = v || 0; }
     },
     setSync: function (url) { DB.settings.syncUrl = url || ''; persist(true); updateBadges(); },
+    /* 🕒 상단 저장 시각 배지 (v2.6.2 · 검증용 핸들) */
+    clock: {
+      text: function () {
+        var el = $('#saveBadge'), tx = $('#saveBadgeText');
+        return el ? { hidden: !!el.hidden, cls: el.className, text: tx ? tx.textContent : '', title: el.title } : null;
+      },
+      set: setSyncClock, restore: restoreSyncClock
+    },
     startNew: startNew,
     startCopy: startCopy,
     openReport: openReport,
