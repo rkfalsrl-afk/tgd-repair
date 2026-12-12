@@ -558,6 +558,21 @@ input::placeholder,textarea::placeholder{color:#B4BFCB;font-weight:500}
 .qrow .g{flex:1;min-width:120px;font-weight:700;color:var(--ink2);word-break:break-word}
 .qrow .t{font-size:10.5px;font-weight:800;color:var(--muted)}
 
+/* 확인 팝업 — 브라우저 기본 confirm/alert 대신 앱 안의 HTML 팝업 (v2.6.1)
+   어떤 창(정기점검·업체·설정·상세…) 위에서 불러도 보이도록 z-index 를 맨 위로 둔다(자물쇠 120 아래). */
+#askOv{z-index:115}
+.sheet.ask{max-width:440px}
+.ask-msg{font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.55;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.ask-detail{
+  margin:10px 0 0;padding:10px 12px;background:#F5F8FD;border:1px solid var(--line);border-radius:12px;
+  font-size:12.5px;font-weight:800;color:var(--navy2);line-height:1.5;
+  display:flex;align-items:flex-start;gap:7px;word-break:keep-all;overflow-wrap:anywhere;
+}
+.ask-detail .ic{width:15px;height:15px;color:#8B9AAF;flex:0 0 auto;margin-top:1px}
+.ask-note{margin:9px 0 0;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.sheet.ask .sheet-f .btn{flex:1 1 0;min-width:0}
+.sheet.ask .sheet-f .btn.wide{flex:1 1 100%}
+
 /* ---------------- 업체 탭 ---------------- */
 .vlist{display:flex;flex-direction:column;gap:9px;min-width:0}
 .vcard{
@@ -1435,6 +1450,27 @@ a.telbtn .ic{width:13px;height:13px}
   </div>
 </div>
 
+<!-- ==================== 확인 팝업 (자체 HTML · 브라우저 confirm/alert 대체, 2026-12-12 v2.6.1) ==================== -->
+<!-- 안드로이드 웹뷰·카카오톡 인앱브라우저에서는 window.confirm 이 아무 안내 없이 false 로 끝나
+     삭제·백업 복원이 조용히 실패했다. 그래서 묻는 창도 앱이 직접 그린다. -->
+<div class="ov hidden" id="askOv" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="sheet ask">
+    <div class="sheet-h">
+      <h3><svg class="ic"><use href="#i-alert"/></svg><span id="askTitle">확인</span></h3>
+      <button type="button" class="x" data-ask="no" aria-label="닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sheet-b">
+      <p class="ask-msg" id="askMsg"></p>
+      <div class="ask-detail hidden" id="askDetail"></div>
+      <p class="ask-note hidden" id="askNote"></p>
+    </div>
+    <div class="sheet-f">
+      <button type="button" class="btn btn-soft" id="askNo" data-ask="no">취소</button>
+      <button type="button" class="btn btn-primary" id="askYes" data-ask="yes">확인</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============================ 불러오기 ============================ -->
 <div class="ov hidden" id="loadOv">
   <div class="sheet">
@@ -1768,7 +1804,7 @@ a.telbtn .ic{width:13px;height:13px}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.6.0 · 2026-12-11';
+  var VERSION = 'v2.6.1 · 2026-12-12';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -2583,6 +2619,48 @@ a.telbtn .ic{width:13px;height:13px}
     var t = $('#toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('on'); }, 3000);
   }
+
+  /* ------------------------------------------------------------ 확인·안내 팝업 (v2.6.1)
+     예전에는 삭제·백업 복원이 window.confirm 에 매달렸는데, 안드로이드 웹뷰·카카오톡 인앱
+     브라우저는 confirm 을 false 로 돌려 주거나 아예 띄우지 않아 — 누르면 아무 안내도 없이
+     아무 일도 일어나지 않았다(B1). 이제 묻는 창도 앱이 직접 그린다.
+       askConfirm({title, message, detail, note, okText, cancelText, danger})
+       → Promise<boolean>  확인=true / 취소·닫기·바깥 누름·뒤로가기=false
+       cancel:false 로 주면 안내만 하는 한 버튼 팝업이 된다. */
+  var askResolve = null;
+  function askConfirm(opt) {
+    opt = opt || {};
+    return new Promise(function (resolve) {
+      if (askResolve) { var prev = askResolve; askResolve = null; prev(false); }   /* 열려 있던 팝업은 취소로 정리 */
+      askResolve = resolve;
+      var mt = $('#askTitle'), mm = $('#askMsg'), md = $('#askDetail'), mn = $('#askNote');
+      mt.textContent = opt.title || '확인';
+      mm.textContent = opt.message || '';
+      mm.classList.toggle('hidden', !opt.message);
+      md.innerHTML = opt.detail
+        ? '<svg class="ic"><use href="#' + (opt.detailIcon || 'i-alert') + '"/></svg><span>' + esc(opt.detail) + '</span>'
+        : '';
+      md.classList.toggle('hidden', !opt.detail);
+      mn.textContent = opt.note || '';
+      mn.classList.toggle('hidden', !opt.note);
+      var yes = $('#askYes'), no = $('#askNo');
+      yes.textContent = opt.okText || '확인';
+      no.textContent = opt.cancelText || '취소';
+      yes.className = 'btn ' + (opt.danger ? 'btn-danger' : 'btn-primary') + (opt.cancel === false ? ' wide' : '');
+      no.classList.toggle('hidden', opt.cancel === false);
+      $('#askOv').classList.remove('hidden');
+      clearTimeout(toastTimer);                                  /* 앞 토스트가 팝업을 가리지 않게 */
+      if ($('#toast')) $('#toast').classList.remove('on');
+      /* 폰 화면읽기·키보드가 바로 반응하도록 확인 버튼에 초점을 둔다 */
+      setTimeout(function () { try { yes.focus({ preventScroll: true }); } catch (e) {} }, 30);
+    });
+  }
+  function askAnswer(ok) {
+    var r = askResolve; askResolve = null;
+    if ($('#askOv')) $('#askOv').classList.add('hidden');
+    if (r) r(!!ok);
+  }
+
   function flashSave(kind) {
     var b = $('#saveBadge'); if (!b) return;
     if (kind === 'space') { b.className = 'badge danger'; b.textContent = '저장 실패'; return; }
@@ -3631,10 +3709,16 @@ a.telbtn .ic{width:13px;height:13px}
   function deleteSpare(id) {
     var p = (DB.spareParts || []).filter(function (x) { return x.id === id; })[0];
     if (!p) return;
-    if (!window.confirm('예비 부품 목록에서 지울까요?\n\n' + p.name + ' (' + p.qty + '개)')) return;
-    DB.spareParts = DB.spareParts.filter(function (x) { return x.id !== id; });
-    persist(); renderSpare();
-    toast('예비 부품을 지웠습니다');
+    askConfirm({
+      title: '예비 부품 삭제', message: '예비 부품 목록에서 지울까요?',
+      detail: p.name + ' · ' + p.qty + '개', detailIcon: 'i-box',
+      okText: '지우기', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      DB.spareParts = (DB.spareParts || []).filter(function (x) { return x.id !== id; });
+      persist(); renderSpare();
+      toast('예비 부품을 지웠습니다');
+    });
   }
 
   var periId = null;
@@ -3680,11 +3764,18 @@ a.telbtn .ic{width:13px;height:13px}
     if (!periId) return;
     var p = DB.periodic.filter(function (x) { return x.id === periId; })[0];
     if (!p) return;
-    if (!window.confirm('이 점검 항목을 지울까요?\n\n' + p.equip + ' · ' + p.name)) return;
-    DB.periodic = DB.periodic.filter(function (x) { return x.id !== periId; });
-    persist(); renderPeriodic();
-    $('#periOv').classList.add('hidden');
-    toast('점검 항목을 지웠습니다');
+    var id = periId;
+    askConfirm({
+      title: '점검 항목 삭제', message: '이 점검 항목을 지울까요?',
+      detail: p.equip + ' · ' + p.name, detailIcon: 'i-clock',
+      okText: '지우기', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      DB.periodic = DB.periodic.filter(function (x) { return x.id !== id; });
+      persist(); renderPeriodic();
+      $('#periOv').classList.add('hidden');
+      toast('점검 항목을 지웠습니다');
+    });
   }
 
   /* ------------------------------------------------------------ 기록 저장 */
@@ -4467,12 +4558,20 @@ a.telbtn .ic{width:13px;height:13px}
     if (!vendorEditId) return;
     var v = (DB.vendors || []).filter(function (x) { return x.id === vendorEditId; })[0];
     if (!v) return;
-    if (!window.confirm('단골 업체에서 지울까요?\n\n' + v.name + '\n(지난 수리 기록의 업체 이름은 그대로 남습니다)')) return;
-    DB.vendors = DB.vendors.filter(function (x) { return x.id !== vendorEditId; });
-    vendorEditId = null;
-    $('#vdName').value = ''; $('#vdContact').value = ''; $('#vdPhone').value = ''; $('#vdMemo').value = '';
-    persist(); renderVendors(); renderPicks();
-    toast('업체를 지웠습니다');
+    var id = vendorEditId;
+    askConfirm({
+      title: '업체 삭제', message: '단골 업체에서 지울까요?',
+      detail: v.name, detailIcon: 'i-building',
+      note: '지난 수리 기록의 업체 이름은 그대로 남습니다',
+      okText: '지우기', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      DB.vendors = (DB.vendors || []).filter(function (x) { return x.id !== id; });
+      if (vendorEditId === id) vendorEditId = null;
+      $('#vdName').value = ''; $('#vdContact').value = ''; $('#vdPhone').value = ''; $('#vdMemo').value = '';
+      persist(); renderVendors(); renderPicks();
+      toast('업체를 지웠습니다');
+    });
   }
 
   /* ------------------------------------------------------------ 업체 탭(5번째) */
@@ -4583,11 +4682,18 @@ a.telbtn .ic{width:13px;height:13px}
   function deleteVendorTab(id) {
     var v = (DB.vendors || []).filter(function (x) { return x.id === id; })[0];
     if (!v) return;
-    if (!window.confirm('업체를 지울까요?\n\n' + v.name + '\n(지난 수리 기록의 업체 이름은 그대로 남습니다)')) return;
-    DB.vendors = (DB.vendors || []).filter(function (x) { return x.id !== id; });
-    if (vndEditId === id) { vndEditId = null; clearVendorTabFields(); }
-    persist(); renderVendorsTab(); renderVendors(); renderPicks();
-    toast('업체를 지웠습니다 — ' + v.name);
+    askConfirm({
+      title: '업체 삭제', message: '업체를 지울까요?',
+      detail: v.name, detailIcon: 'i-building',
+      note: '지난 수리 기록의 업체 이름은 그대로 남습니다',
+      okText: '지우기', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      DB.vendors = (DB.vendors || []).filter(function (x) { return x.id !== id; });
+      if (vndEditId === id) { vndEditId = null; clearVendorTabFields(); }
+      persist(); renderVendorsTab(); renderVendors(); renderPicks();
+      toast('업체를 지웠습니다 — ' + v.name);
+    });
   }
   /* ------------------------------------------------------------ 작업자 여러 명 (2026-12-08)
      form.worker 는 지금까지처럼 문자열 하나다 — "갈민기, 이영기".
@@ -4982,14 +5088,21 @@ a.telbtn .ic{width:13px;height:13px}
   function removeVendor(id) {
     var v = (DB.vendors || []).filter(function (x) { return x.id === id; })[0];
     if (!v) return;
-    if (!window.confirm('단골 업체에서 지울까요?\n\n' + v.name + '\n(지난 수리 기록의 업체 이름은 그대로 남습니다)')) return;
-    DB.vendors = DB.vendors.filter(function (x) { return x.id !== id; });
-    if (vendorEditId === id) {
-      vendorEditId = null;
-      $('#vdName').value = ''; $('#vdContact').value = ''; $('#vdPhone').value = ''; $('#vdMemo').value = '';
-    }
-    persist(); renderVendors(); renderPicks();
-    toast('업체를 지웠습니다');
+    askConfirm({
+      title: '업체 삭제', message: '단골 업체에서 지울까요?',
+      detail: v.name, detailIcon: 'i-building',
+      note: '지난 수리 기록의 업체 이름은 그대로 남습니다',
+      okText: '지우기', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      DB.vendors = (DB.vendors || []).filter(function (x) { return x.id !== id; });
+      if (vendorEditId === id) {
+        vendorEditId = null;
+        $('#vdName').value = ''; $('#vdContact').value = ''; $('#vdPhone').value = ''; $('#vdMemo').value = '';
+      }
+      persist(); renderVendors(); renderPicks();
+      toast('업체를 지웠습니다');
+    });
   }
 
   /* 미완료 사유 직접입력 */
@@ -5009,23 +5122,26 @@ a.telbtn .ic{width:13px;height:13px}
   function deleteDetail() {
     var r = DB.records.filter(function (x) { return x.id === detailId; })[0];
     if (!r) return;
-    var ok = window.confirm('이 수리 기록을 지울까요?\n\n' + r.id + ' · ' + r.equip + ' · ' + dstr(r.date) +
-      '\n\n지운 기록은 되돌릴 수 없습니다.');
-    if (!ok) return;
-    DB.records = DB.records.filter(function (x) { return x.id !== r.id; });
-    markDeleted(r.id);            /* 시트에서 지워질 때까지 「지운 번호」로 남긴다 — 되살아나지 않게 */
-    persist();
-    $('#detailOv').classList.add('hidden');
-    refreshAll();
-    if (syncReady()) {
+    askConfirm({
+      title: '수리 기록 삭제', message: '이 수리 기록을 지울까요?',
+      detail: r.id + ' · ' + r.equip + ' · ' + dstr(r.date), detailIcon: 'i-clipboard',
+      note: '지운 기록은 되돌릴 수 없습니다. 시트에서도 함께 지웁니다.',
+      okText: '지우기', danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      DB.records = DB.records.filter(function (x) { return x.id !== r.id; });
+      markDeleted(r.id);            /* 시트에서 지워질 때까지 「지운 번호」로 남긴다 — 되살아나지 않게 */
+      persist();
+      $('#detailOv').classList.add('hidden');
+      refreshAll();
       toast('기록을 지웠습니다');
-      flushDeletes().then(function (res) {
-        if (!res.failed) setSyncState('blue', '시트 동기화');
-        else { setSyncState('warn', '시트 미전송'); toast('시트에는 다음 연결 때 다시 지우기를 시도합니다'); }
-      });
-    } else {
-      toast('기록을 지웠습니다');
-    }
+      if (syncReady()) {
+        flushDeletes().then(function (res) {
+          if (!res.failed) setSyncState('blue', '시트 동기화');
+          else { setSyncState('warn', '시트 미전송'); toast('시트에는 다음 연결 때 다시 지우기를 시도합니다'); }
+        });
+      }
+    });
   }
 
   /* ------------------------------------------------------------ 보고서 HTML */
@@ -5898,6 +6014,7 @@ a.telbtn .ic{width:13px;height:13px}
   }
   function autoPull() {
     if (!DB || DEMO || !syncReady() || editingNow()) return false;   /* 미리보기(판매용 데모)는 시트를 건드리지 않는다 */
+    if (document.hidden) return false;              /* 창이 안 보이면(화면 꺼짐·다른 앱) 시트에 묻지 않는다 (v2.6.1) */
     if (navigator.onLine === false) return false;
     var now = Date.now();
     if (now - lastPullAt < AUTO_PULL_MS) return false;
@@ -5935,14 +6052,23 @@ a.telbtn .ic{width:13px;height:13px}
   function importJson(file) {
     var fr = new FileReader();
     fr.onload = function () {
+      var d;
       try {
-        var d = normalizeDB(JSON.parse(fr.result));
+        d = normalizeDB(JSON.parse(fr.result));
         if (!d || !Array.isArray(d.records)) throw new Error('bad');
-        if (!window.confirm('백업 파일의 기록 ' + d.records.length + '건으로 바꿉니다.\n지금 이 기기의 기록은 사라집니다. 계속할까요?')) return;
+      } catch (e) { toast('백업 파일을 읽지 못했습니다'); return; }
+      askConfirm({
+        title: '백업 파일로 복원',
+        message: '백업 파일의 기록 ' + d.records.length + '건으로 바꿉니다. 계속할까요?',
+        detail: '지금 이 기기의 기록 ' + DB.records.length + '건은 사라집니다', detailIcon: 'i-import',
+        note: '복원 전에 지금 상태를 한 번 백업해 두면 안전합니다',
+        okText: '복원', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
         DB = d;
         persist(); refreshAll(); updateAppInfo();
         toast('백업을 불러왔습니다 · ' + d.records.length + '건');
-      } catch (e) { toast('백업 파일을 읽지 못했습니다'); }
+      });
     };
     fr.readAsText(file);
   }
@@ -6092,10 +6218,16 @@ a.telbtn .ic{width:13px;height:13px}
     updateBadges();
     updateAppInfo();
     setTab(tab);
-    /* 시작할 때(boot) 구글 시트에 더 새 기록이 있는지 조용히 한 번 확인한다 — 화면부터 그리고 나서
-       (2026-12-08) 시트 주소가 없거나 미리보기면 autoPull 이 알아서 건너뛴다. */
-    setTimeout(autoPull, 500);
-    setTimeout(function () { pullAux(true); }, 800);   /* 공용 목록은 먼저 받아 두고 기기 값을 올린다(v2.6.0) */
+    /* 시작할 때 시트 확인 — 공용 목록(aux)을 먼저 걸고 기록도 함께 받아 온다.
+       예전에는 500ms autoPull(list→aux) 과 800ms pullAux(force) 가 따로 돌아 aux 를 두 번 받았다.
+       이제 한 자리에서 두 요청을 나란히 보내고, autoPull 안의 pullAux 는 60초 제한에 걸려 다시 받지 않는다.
+       (pushAux 가 진행 중이면 autoPull 이 saveBusy 로 잠시 건너뛰므로 순서를 기다리지 않고 나란히 보낸다.)
+       창이 안 보이면 보내지 않고, 보일 때 visibilitychange 쪽에서 확인한다(v2.6.1). */
+    setTimeout(function () {
+      if (document.hidden) return;
+      pullAux(true);
+      autoPull();
+    }, 500);
     if (DEMO && DB.records.length && !sessionStorage.getItem('tgd_demo_seen')) {
       sessionStorage.setItem('tgd_demo_seen', '1');
       setTimeout(function () { toast('샘플 기록 ' + DB.records.length + '건 — 설비 탭에서 바로 확인하세요'); }, 600);
@@ -6532,8 +6664,16 @@ a.telbtn .ic{width:13px;height:13px}
     });
     $('#btnQueueClear').addEventListener('click', function () {
       if (!queueLength()) { toast('대기 중인 사진이 없습니다'); return; }
-      if (!window.confirm('업로드 대기 중인 사진 ' + queueLength() + '장을 지울까요?\n지우면 사진은 드라이브로 올라가지 않습니다.')) return;
-      setQueue([]); toast('대기열을 비웠습니다');
+      var n = queueLength();
+      askConfirm({
+        title: '사진 대기열 비우기', message: '업로드 대기 중인 사진 ' + n + '장을 지울까요?',
+        detail: '대기 ' + n + '장', detailIcon: 'i-image',
+        note: '지운 사진은 드라이브로 올라가지 않습니다',
+        okText: '지우기', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        setQueue([]); toast('대기열을 비웠습니다');
+      });
     });
 
     $('#histSearch').addEventListener('input', function () { hist.q = this.value; renderHistory(); });
@@ -6621,7 +6761,8 @@ a.telbtn .ic{width:13px;height:13px}
     });
     window.addEventListener('resize', function () { if (!$('#reportOv').classList.contains('hidden')) fitReport(); });
     /* 창을 다시 활성화하면(폰에서 다른 앱 갔다 오기·PC 탭 전환) 시트에서 최신 기록을 조용히 받아 온다.
-       편집 창이 열려 있거나 저장 중일 때는 autoPull 안에서 건너뛴다. (2026-12-08) */
+       반대로 창이 안 보이면(화면 꺼짐·다른 앱) 요청을 아끼고, 보일 때 한 번만 확인한다(v2.6.1).
+       편집 창이 열려 있거나 저장 중일 때는 autoPull 안에서 건너뛴다. */
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') autoPull();
     });
@@ -6646,8 +6787,18 @@ a.telbtn .ic{width:13px;height:13px}
     $$('.ov').forEach(function (ov) {
       ov.addEventListener('click', function (e) { if (e.target === ov) ov.classList.add('hidden'); });
     });
+    /* 확인 팝업 — 확인/취소/닫기·바깥 누름 모두 Promise 로 답을 돌려준다 (v2.6.1) */
+    var askOv = $('#askOv');
+    if (askOv) {
+      askOv.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target.closest('[data-ask]') : null;
+        if (t) { e.preventDefault(); askAnswer(t.dataset.ask === 'yes'); return; }
+        if (e.target === askOv) askAnswer(false);
+      });
+    }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        if (!$('#askOv').classList.contains('hidden')) { askAnswer(false); return; }   /* 팝업은 취소로 */
         if (!$('#reportOv').classList.contains('hidden')) closeReport();
         else $$('.ov:not(.hidden)').forEach(function (ov) { ov.classList.add('hidden'); });
       }
@@ -6819,6 +6970,8 @@ a.telbtn .ic{width:13px;height:13px}
     try { document.addEventListener('touchstart', backArmByGesture, opt); } catch (e) {}
   }
   function backTopOverlay() {
+    var ask = document.querySelector('#askOv:not(.hidden)');      /* 확인 팝업이 맨 위 */
+    if (ask) return ask;
     var rep = document.querySelector('#reportOv:not(.hidden)');
     if (rep) return rep;
     var ovs = $$('.ov:not(.hidden)');
@@ -6827,6 +6980,7 @@ a.telbtn .ic{width:13px;height:13px}
   function backCloseOverlay() {
     var el = backTopOverlay();
     if (!el) return false;
+    if (el.id === 'askOv') { askAnswer(false); return true; }      /* 뒤로가기 = 취소 */
     var btn = el.querySelector('#rpClose, [data-close]');
     if (btn) btn.click(); else el.classList.add('hidden');
     /* 닫는 사이에 다른 창이 드러났으면 그것도 열린 것으로 본다 */
