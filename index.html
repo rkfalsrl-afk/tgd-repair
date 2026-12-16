@@ -1090,7 +1090,7 @@ body.tgt-open{overflow:hidden}
       <div class="card-b">
         <div class="row2">
           <div class="field">
-            <label for="fDate">작업일</label>
+            <label for="fDate">수리일</label>
             <input id="fDate" type="date">
           </div>
           <div class="field">
@@ -1099,6 +1099,13 @@ body.tgt-open{overflow:hidden}
               <button class="pick" data-quick="today">오늘</button>
               <button class="pick" data-quick="yesterday">어제</button>
             </div>
+          </div>
+        </div>
+        <div class="row2" id="fCompletedRow" style="margin-top:10px">
+          <div class="field">
+            <label for="fCompletedDate">완료일</label>
+            <input id="fCompletedDate" type="date">
+            <span class="hint">진행 상태를 완료로 고르면 오늘 날짜가 들어갑니다 — 직접 고치거나 비울 수 있습니다</span>
           </div>
         </div>
         <div class="field" style="margin-top:10px">
@@ -1956,7 +1963,7 @@ body.tgt-open{overflow:hidden}
 (function () {
   'use strict';
 
-  var VERSION = 'v2.6.2 · 2026-12-12';
+  var VERSION = 'v2.6.3 · 2026-12-17';
   var DEMO = !!window.__TGD_DEMO__;
   var NO_LOCK = !!window.__TGD_NO_LOCK__;
   /* 미리보기·테스트는 저장 이름을 따로 쓴다 — 실제 기록과 절대 섞이지 않게 */
@@ -2591,6 +2598,7 @@ body.tgt-open{overflow:hidden}
   function normalizeRecord(r) {
     r = r || {};
     var _st = normStatus(r.status); r.status = STATUSES.indexOf(_st) >= 0 ? _st : '완료';
+    r.completedDate = String(r.completedDate || '');
     r.parts = Array.isArray(r.parts) ? r.parts : [];
     r.symptoms = Array.isArray(r.symptoms) ? r.symptoms : [];
     r.actions = Array.isArray(r.actions) ? r.actions : [];
@@ -2928,7 +2936,7 @@ body.tgt-open{overflow:hidden}
   function newForm(rec) {
     if (rec) {
       return {
-        id: rec.id, date: rec.date, equip: rec.equip,
+        id: rec.id, date: rec.date, completedDate: rec.completedDate || '', equip: rec.equip,
         status: normStatus(rec.status) && STATUSES.indexOf(normStatus(rec.status)) >= 0 ? normStatus(rec.status) : '완료',
         symptoms: (rec.symptoms || []).slice(), symptomMemo: rec.symptomMemo || '',
         actions: (rec.actions || []).slice(), actionMemo: rec.actionMemo || '',
@@ -2950,7 +2958,7 @@ body.tgt-open{overflow:hidden}
       };
     }
     return {
-      id: null, date: todayISO(), equip: '', status: '접수', symptoms: [], symptomMemo: '',
+      id: null, date: todayISO(), completedDate: '', equip: '', status: '접수', symptoms: [], symptomMemo: '',
       actions: [], actionMemo: '', parts: [{ name: '', spec: '', qty: '' }],
       photos: [], vendor: '', replaced: '', cost: '', costMemo: '',
       result: RESULTS[0], note: '',
@@ -3132,7 +3140,18 @@ body.tgt-open{overflow:hidden}
     return form.repairType === '외주' || !!String(form.vendor || '').trim() || cost > 0;
   }
 
+  /* 완료일 — 진행 상태가 완료일 때만 보이고, 완료로 바꿀 때 그날 날짜가 들어간다 */
+  function updateCompletedUI() {
+    var row = $('#fCompletedRow');
+    if (!row) return;
+    var done = normStatus(form.status) === '완료';
+    row.classList.toggle('hidden', !done);
+    var inp = $('#fCompletedDate');
+    if (inp && document.activeElement !== inp) inp.value = form.completedDate || '';
+  }
+
   function updateHoldUI() {
+    updateCompletedUI();
     var card = $('#holdCard');
     if (!card) return;
     card.classList.toggle('hidden', !normStatus(form.status) || normStatus(form.status) === '완료');
@@ -3347,6 +3366,7 @@ body.tgt-open{overflow:hidden}
   function fillForm() {
     vendorFoldOpen = vendorFoldForForm();
     $('#fDate').value = form.date;
+    $('#fCompletedDate').value = form.completedDate || '';
     $('#fSymptomMemo').value = form.symptomMemo;
     $('#fActionMemo').value = form.actionMemo;
     rpAutoGrow($('#fSymptomMemo')); rpAutoGrow($('#fActionMemo'));
@@ -3672,6 +3692,7 @@ body.tgt-open{overflow:hidden}
       (tags ? '<div class="rc-tags">' + tags + '</div>' : '') +
       '<div class="rc-meta"><span>' + esc(r.id) + '</span>' +
         (workerText(r.worker) ? '<span>· ' + esc(workerText(r.worker)) + '</span>' : '') +
+        (r.completedDate ? '<span>· 완료일 ' + esc(dshort(r.completedDate)) + '</span>' : '') +
         (r.vendor ? '<span>· ' + esc(r.vendor) + '</span>' : '') +
         (Number(r.cost) ? '<span>· ' + won(r.cost) + '</span>' : '') +
         '<button type="button" class="mini" data-copy="' + esc(r.id) + '"><svg class="ic"><use href="#i-copy"/></svg>이 내용으로 새로 작성</button></div>' +
@@ -3703,7 +3724,7 @@ body.tgt-open{overflow:hidden}
         if (monthOf(r.date) !== hist.month) return false;
       } else if (!inPeriod(r, hist.period, hist.from, hist.to)) return false;
       if (!q) return true;
-      var hay = [r.id, r.equip, r.date, r.symptomMemo, r.actionMemo, r.note, r.result, r.vendor,
+      var hay = [r.id, r.equip, r.date, r.completedDate, r.symptomMemo, r.actionMemo, r.note, r.result, r.vendor,
         r.replaced, r.costMemo, statusOf(r), r.cause, r.repairType, r.settle, r.holdReason, r.worker]
         .concat(r.symptoms || [], r.actions || [])
         .concat((r.parts || []).map(function (p) { return (p.name || '') + ' ' + (p.spec || ''); }))
@@ -4030,7 +4051,7 @@ body.tgt-open{overflow:hidden}
     var id = form.id || nextId(form.date);
     var old = form.id ? DB.records.filter(function (r) { return r.id === form.id; })[0] : null;
     var rec = normalizeRecord({
-      id: id, date: form.date, equip: form.equip, status: st,
+      id: id, date: form.date, completedDate: st === '완료' ? (form.completedDate || '') : '', equip: form.equip, status: st,
       symptoms: form.symptoms.slice(), symptomMemo: form.symptomMemo.trim(),
       actions: form.actions.slice(), actionMemo: form.actionMemo.trim(),
       parts: cleanParts(), result: form.result, note: form.note.trim(),
@@ -4634,6 +4655,7 @@ body.tgt-open{overflow:hidden}
       '<dl class="kv">' +
         '<dt>기록번호</dt><dd>' + esc(r.id) + '</dd>' +
         '<dt>수리일</dt><dd>' + dstr(r.date) + '</dd>' +
+        '<dt>완료일</dt><dd>' + (r.completedDate ? dstr(r.completedDate) : '-') + '</dd>' +
         '<dt>설비/구역</dt><dd><b>' + esc(r.equip) + '</b>' +
           (equipWarrantyActive(r.equip) ? ' <span class="badge ok"><svg class="ic"><use href="#i-shield"/></svg>무상 A/S (~' + shortDate(equipNote(r.equip).warrantyUntil) + ')</span>' : '') +
           (recN ? ' <span class="badge danger rec-badge">30일 내 재발(' + recN + '회)</span>' : '') + '</dd>' +
@@ -4691,9 +4713,15 @@ body.tgt-open{overflow:hidden}
     var rec = DB.records.filter(function (x) { return x.id === id; })[0];
     if (!rec) return;
     rec.status = status; rec.updatedAt = nowStamp();
-    if (status === '완료') { rec.holdReason = ''; rec.dueDate = ''; }
+    if (status === '완료') {
+      rec.holdReason = ''; rec.dueDate = '';
+      /* 미완료 목록의 바로 「완료 처리」든 상세의 상태 바꾸기든 — 완료일이 비어 있으면 오늘 날짜를 넣는다 */
+      if (!rec.completedDate) rec.completedDate = todayISO();
+    } else {
+      rec.completedDate = '';
+    }
     persist(); refreshAll();
-    if (status === '완료') toast('완료 처리했습니다 · ' + rec.id);
+    if (status === '완료') toast('완료 처리했습니다 · ' + rec.id + (rec.completedDate ? ' · 완료일 ' + dstrPlain(rec.completedDate) : ''));
     else toast(rec.id + ' → ' + status);
     saveRemote(rec);
     if (!$('#detailOv').classList.contains('hidden')) openDetail(id);
@@ -4716,6 +4744,7 @@ body.tgt-open{overflow:hidden}
     form.date = todayISO();
     form.photos = [];
     form.status = '접수';
+    form.completedDate = '';
     form.holdReason = '';
     form.dueDate = '';
     form.followUp = false;
@@ -5508,7 +5537,8 @@ body.tgt-open{overflow:hidden}
       '</tr></table>' +
       '<div class="rp-sub">태극당 광주공장 ' + (kind === WORK_KINDS[0] ? '설비 수리 보고' : kind + ' 보고') +
         '<span class="sep">|</span>설비: ' + esc(r.equip) +
-        '<span class="sep">|</span>수리일: ' + dstr(r.date) + '</div>' +
+        '<span class="sep">|</span>수리일: ' + dstr(r.date) +
+        (r.completedDate ? '<span class="sep">|</span>완료일: ' + dstr(r.completedDate) : '') + '</div>' +
       '<div class="rp-rule"></div>';
   }
 
@@ -5549,8 +5579,10 @@ body.tgt-open{overflow:hidden}
       '<table class="rp-tbl rp-meta">' +
         '<colgroup><col style="width:22mm"><col><col style="width:24mm"><col style="width:44mm"></colgroup>' +
         '<tr><th>설비명</th><td>' + esc(r.equip) + '</td><th>수리 일자</th><td>' + dstr(r.date) + '</td></tr>' +
-        '<tr><th>작업자</th><td>' + esc(workerText(r.worker) || '-') + '</td>' +
+        '<tr><th>완료 일자</th><td>' + (r.completedDate ? dstr(r.completedDate) : '-') + '</td>' +
           '<th>수리 결과</th><td>' + esc(r.result || statusOf(r)) + '</td></tr>' +
+        '<tr><th>작업자</th><td>' + esc(workerText(r.worker) || '-') + '</td>' +
+          '<th>진행 상태</th><td>' + esc(statusOf(r)) + '</td></tr>' +
         '<tr><th>발생 현상</th><td colspan="3">' + esc(rpLine(r.symptoms, r.symptomMemo)) + '</td></tr>' +
         '<tr><th>조치 내용</th><td colspan="3">' + esc(rpLine(r.actions, r.actionMemo)) + '</td></tr>' +
         (parts.length
@@ -5901,28 +5933,29 @@ body.tgt-open{overflow:hidden}
     put(6, 1, '원인 분류', XS.th, 2); put(6, 3, (r.cause || '-') + ' / ' + (r.repairType || '-'), XS.norm, 3);
     put(6, 6, '정산', XS.th, 2); put(6, 8, r.settle || '해당없음', XS.norm, 5);
     put(7, 1, '수리 요약', XS.th, 2); put(7, 3, summarize(r), XS.txt, 10); sh.heights[7] = 30;
+    put(8, 1, '완료 일자', XS.th, 2); put(8, 3, r.completedDate ? dstr(r.completedDate) : '-', XS.norm, 10); sh.heights[8] = 20;
 
     sh.row();
-    put(9, 1, '1.  발생 현상', XS.sec, 12); sh.heights[9] = 24;
-    put(10, 1, ((r.symptoms || []).join(' · ') || '증상 미기재') + (r.symptomMemo ? ' / ' + r.symptomMemo : ''), XS.txt, 12);
-    sh.heights[10] = 34;
+    put(10, 1, '1.  발생 현상', XS.sec, 12); sh.heights[10] = 24;
+    put(11, 1, ((r.symptoms || []).join(' · ') || '증상 미기재') + (r.symptomMemo ? ' / ' + r.symptomMemo : ''), XS.txt, 12);
+    sh.heights[11] = 34;
     sh.row();
-    put(12, 1, '2.  점검 및 조치 이력', XS.sec, 12); sh.heights[12] = 24;
-    put(13, 1, '구분', XS.dark, 3); put(13, 4, '내용', XS.dark, 9); sh.heights[13] = 22;
-    put(14, 1, '조치 내역', XS.th, 3);
-    put(14, 4, ((r.actions || []).join(' · ') || '-') + (r.actionMemo ? ' / ' + r.actionMemo : ''), XS.txt, 9);
-    sh.heights[14] = 32;
-    put(15, 1, '사용 부품', XS.th, 3);
-    put(15, 4, parts.length ? parts.map(function (p) {
+    put(13, 1, '2.  점검 및 조치 이력', XS.sec, 12); sh.heights[13] = 24;
+    put(14, 1, '구분', XS.dark, 3); put(14, 4, '내용', XS.dark, 9); sh.heights[14] = 22;
+    put(15, 1, '조치 내역', XS.th, 3);
+    put(15, 4, ((r.actions || []).join(' · ') || '-') + (r.actionMemo ? ' / ' + r.actionMemo : ''), XS.txt, 9);
+    sh.heights[15] = 32;
+    put(16, 1, '사용 부품', XS.th, 3);
+    put(16, 4, parts.length ? parts.map(function (p) {
       return (p.name || '-') + (p.spec ? ' / ' + p.spec : '') + (p.qty ? ' / ' + p.qty + '개' : '');
     }).join('  ·  ') : '-', XS.txt, 9);
-    put(16, 1, '교체 부품', XS.th, 3); put(16, 4, r.replaced || '-', XS.txt, 9);
-    put(17, 1, '비고', XS.th, 3);
-    put(17, 4, (r.note || '-') + (r.costMemo ? ' / 비용 메모: ' + r.costMemo : ''), XS.txt, 9);
+    put(17, 1, '교체 부품', XS.th, 3); put(17, 4, r.replaced || '-', XS.txt, 9);
+    put(18, 1, '비고', XS.th, 3);
+    put(18, 4, (r.note || '-') + (r.costMemo ? ' / 비용 메모: ' + r.costMemo : ''), XS.txt, 9);
     sh.row();
-    put(19, 1, '3.  사진 및 부위 설명  (작업 전 / 교체 / 작업 후)', XS.sec, 12); sh.heights[19] = 24;
-    put(20, 1, '작업 전 사진', XS.th, 4); put(20, 5, '교체 사진', XS.th, 4); put(20, 9, '작업 후 사진', XS.th, 4); sh.heights[20] = 20;
-    var rn = 21;
+    put(20, 1, '3.  사진 및 부위 설명  (작업 전 / 교체 / 작업 후)', XS.sec, 12); sh.heights[20] = 24;
+    put(21, 1, '작업 전 사진', XS.th, 4); put(21, 5, '교체 사진', XS.th, 4); put(21, 9, '작업 후 사진', XS.th, 4); sh.heights[21] = 20;
+    var rn = 22;
     var k = Math.max(before.length, repl.length, after.length);
     for (var j = 0; j < k; j++) {
       put(rn, 1, before[j] ? '[사진 ' + (j + 1) + '] ' + (before[j].name || '') : '', XS.ctr, 2);
@@ -5955,10 +5988,10 @@ body.tgt-open{overflow:hidden}
     return sh;
   }
 
-  /* ── 수리 목록 1장 (13열, 월말 정산) ── */
+  /* ── 수리 목록 1장 (14열, 월말 정산) ── */
   function listSheet(list, label) {
     var COLS = [
-      { t: '날짜', w: 12, s: XS.ctr }, { t: '설비', w: 14, s: XS.norm }, { t: '상태', w: 9, s: XS.ctr },
+      { t: '날짜', w: 12, s: XS.ctr }, { t: '완료일', w: 12, s: XS.ctr }, { t: '설비', w: 14, s: XS.norm }, { t: '상태', w: 9, s: XS.ctr },
       { t: '긴급도', w: 8, s: XS.ctr }, { t: '원인', w: 12, s: XS.ctr }, { t: '구분', w: 8, s: XS.ctr },
       { t: '증상', w: 34, s: XS.txt }, { t: '조치', w: 38, s: XS.txt }, { t: '업체', w: 16, s: XS.norm },
       { t: '부품', w: 22, s: XS.txt }, { t: '비용', w: 12, s: XS.num }, { t: '정산', w: 10, s: XS.ctr },
@@ -5977,7 +6010,7 @@ body.tgt-open{overflow:hidden}
       var parts = (r.parts || []).filter(function (p) { return p.name || p.spec; })
         .map(function (p) { return (p.name || '') + (p.spec ? '(' + p.spec + ')' : '') + (p.qty ? ' ' + p.qty : ''); }).join(', ');
       var vals = [
-        dstr(r.date), r.equip || '', statusOf(r), (r.priority || '보통'),
+        dstr(r.date), r.completedDate ? dstr(r.completedDate) : '-', r.equip || '', statusOf(r), (r.priority || '보통'),
         r.cause || '-', r.repairType || '-',
         (r.symptoms || []).join(' · ') + (r.symptomMemo ? ' — ' + r.symptomMemo : ''),
         (r.actions || []).join(' · ') + (r.actionMemo ? ' — ' + r.actionMemo : ''),
@@ -5994,20 +6027,20 @@ body.tgt-open{overflow:hidden}
     var outN = list.length - selfN;
     var waitN = list.filter(function (r) { return r.settle === '정산 대기'; }).length;
     var urgentN = list.filter(function (r) { return r.priority === '긴급'; }).length;
-    put(rn, 1, '합계', XS.sec, 6);
-    put(rn, 7, list.length + '건 · 자체 ' + selfN + ' · 외주 ' + outN + ' · 긴급 ' + urgentN, XS.bold, 4);
-    put(rn, 11, total, XS.num, 1);
-    put(rn, 12, '정산 대기 ' + waitN + '건', XS.bold, 2);
+    put(rn, 1, '합계', XS.sec, 7);
+    put(rn, 8, list.length + '건 · 자체 ' + selfN + ' · 외주 ' + outN + ' · 긴급 ' + urgentN, XS.bold, 4);
+    put(rn, 12, total, XS.num, 1);
+    put(rn, 13, '정산 대기 ' + waitN + '건', XS.bold, 2);
     sh.heights[rn] = 24.5; rn++;
     sh.row();
     put(rn, 1, '설비별 요약', XS.sec, n); sh.heights[rn] = 24; rn++;
     put(rn, 1, '설비', XS.th, 3); put(rn, 4, '건수', XS.th, 2); put(rn, 6, '총 비용', XS.th, 3);
-    put(rn, 9, '자체', XS.th, 2); put(rn, 11, '외주', XS.th, 2); put(rn, 13, '외주 비중', XS.th, 1); rn++;
+    put(rn, 9, '자체', XS.th, 2); put(rn, 11, '외주', XS.th, 2); put(rn, 13, '외주 비중', XS.th, 2); rn++;
     equipSummary(list).forEach(function (o) {
       var pct = Math.round(o.out * 100 / ((o.self + o.out) || 1));
       put(rn, 1, o.equip, XS.bold, 3); put(rn, 4, o.count, XS.ctr, 2);
       put(rn, 6, Number(o.cost) || 0, XS.num, 3); put(rn, 9, o.self, XS.ctr, 2);
-      put(rn, 11, o.out, XS.ctr, 2); put(rn, 13, pct + '%', XS.ctr, 1); rn++;
+      put(rn, 11, o.out, XS.ctr, 2); put(rn, 13, pct + '%', XS.ctr, 2); rn++;
     });
     put(rn, 1, '※ 월말 정산용 목록입니다. 「정산」이 「정산 대기」인 건은 세금계산서·입금 처리를 확인하세요.', XS.note, n);
     return sh;
@@ -6043,6 +6076,7 @@ body.tgt-open{overflow:hidden}
     var sec = function (t) { rows.push('<tr class="sec"><td colspan="4">' + esc(t) + '</td></tr>'); };
     kv('설비명', '<b>' + esc(r.equip || '') + '</b>');
     kv('수리 일자', esc(dstr(r.date)));
+    kv('완료 일자', esc(r.completedDate ? dstr(r.completedDate) : '-'));
     kv('작성', esc(xlsxAuthorLine(r.worker)));
     kv('진행 상태', esc(statusOf(r) + (r.priority === '긴급' ? ' · 긴급' : r.priority === '경미' ? ' · 경미' : '')));
     kv('수리 업체', esc(r.vendor || '-'));
@@ -6075,6 +6109,7 @@ body.tgt-open{overflow:hidden}
     var rows = list.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (r) {
       return '<tr>' +
         '<td class="c">' + esc(dstr(r.date)) + '</td>' +
+        '<td class="c">' + esc(r.completedDate ? dstr(r.completedDate) : '-') + '</td>' +
         '<td>' + esc(r.equip || '') + '</td>' +
         '<td class="c">' + esc(statusOf(r)) + '</td>' +
         '<td>' + esc((r.symptoms || []).join(' · ') || '-') + '</td>' +
@@ -6082,21 +6117,21 @@ body.tgt-open{overflow:hidden}
         '<td class="n">' + esc(wonPlain(r.cost) === '-' ? '0' : wonPlain(r.cost)) + '</td></tr>';
     }).join('');
     var total = list.reduce(function (s, r) { return s + (Number(r.cost) || 0); }, 0);
-    var head = '<table class="xp-tbl xp-wide"><colgroup><col style="width:106px"><col style="width:96px">' +
+    var head = '<table class="xp-tbl xp-wide"><colgroup><col style="width:106px"><col style="width:106px"><col style="width:96px">' +
       '<col style="width:60px"><col style="width:200px"><col style="width:220px"><col style="width:88px"></colgroup><thead><tr>' +
-      '<th class="c">날짜</th><th>설비</th><th class="c">상태</th><th>증상</th><th>조치</th><th class="n">비용</th>' +
+      '<th class="c">날짜</th><th class="c">완료일</th><th>설비</th><th class="c">상태</th><th>증상</th><th>조치</th><th class="n">비용</th>' +
       '</tr></thead><tbody>';
-    var sum = '<tr class="sum"><td class="c">합계</td><td colspan="4">' + list.length + '건</td>' +
+    var sum = '<tr class="sum"><td class="c">합계</td><td colspan="5">' + list.length + '건</td>' +
       '<td class="n">' + esc(wonPlain(total) === '-' ? '0' : wonPlain(total)) + '</td></tr>';
     var eqs = equipSummary(list).map(function (o) {
       var pct = Math.round(o.out * 100 / ((o.self + o.out) || 1));
       return '<tr><td>' + esc(o.equip) + '</td><td class="c">' + o.count + '회</td>' +
         '<td class="n">' + esc(wonPlain(o.cost) === '-' ? '0' : wonPlain(o.cost)) + '</td>' +
-        '<td class="c">' + o.self + '</td><td class="c">' + o.out + '</td><td class="c">' + pct + '%</td></tr>';
+        '<td class="c">' + o.self + '</td><td class="c">' + o.out + '</td><td class="c">' + pct + '%</td><td></td></tr>';
     }).join('');
-    var eqHead = '<tr class="sec"><td colspan="6">설비별 요약</td></tr>' +
+    var eqHead = '<tr class="sec"><td colspan="7">설비별 요약</td></tr>' +
       '<tr><th>설비</th><th class="c">건수</th><th class="n">총 비용</th>' +
-      '<th class="c">자체</th><th class="c">외주</th><th class="c">외주 비중</th></tr>';
+      '<th class="c">자체</th><th class="c">외주</th><th class="c">외주 비중</th><th></th></tr>';
     return head + rows + sum + eqHead + eqs + '</tbody></table>';
   }
   function openXlsxPreview(kind, id) {
@@ -6107,6 +6142,7 @@ body.tgt-open{overflow:hidden}
       $('#xpTitle').textContent = '엑셀 보고서 미리보기 — ' + r.id;
       $('#xpSum').innerHTML = xpChip('설비', r.equip || '-') + xpChip('구분', workKindOf(r)) +
         xpChip('수리일', dstr(r.date)) +
+        xpChip('완료일', r.completedDate ? dstr(r.completedDate) : '-') +
         xpChip('상태', statusOf(r)) + xpChip('비용', won(r.cost)) + xpChip('파일', reportFileName(r));
       $('#xpBody').innerHTML = reportPreviewHtml(r);
       $('#xpHint').textContent = '내려받는 .xlsx 파일에 위 내용이 엑셀 표(12열·A4 세로)로 들어갑니다. 휴대폰 엑셀·구글 시트·PC 엑셀에서 열립니다.';
@@ -6121,7 +6157,7 @@ body.tgt-open{overflow:hidden}
       $('#xpSum').innerHTML = xpChip('건수', list.length + '건') + xpChip('총 비용', wonPlain(total) === '-' ? '0원' : wonPlain(total) + '원') +
         xpChip('외주', outN + '건') + xpChip('정산 대기', waitN + '건') + xpChip('파일', listFileName());
       $('#xpBody').innerHTML = listPreviewHtml(list);
-      $('#xpHint').textContent = '파일에는 날짜·설비·상태·긴급도·원인·구분·증상·조치·업체·부품·비용·정산·비고 13개 항목과 설비별 요약이 모두 들어갑니다.';
+      $('#xpHint').textContent = '파일에는 날짜·완료일·설비·상태·긴급도·원인·구분·증상·조치·업체·부품·비용·정산·비고 14개 항목과 설비별 요약이 모두 들어갑니다.';
     }
     $('#xlsxOv').classList.remove('hidden');
   }
@@ -6693,6 +6729,11 @@ body.tgt-open{overflow:hidden}
         if (d.pick === 'workKind') { form.workKind = form.workKind === d.val ? '' : d.val; renderPicks(); return; }
         if (d.pick === 'status') {
           form.status = normStatus(form.status) === d.val ? '' : d.val;
+          if (normStatus(form.status) === '완료') {
+            if (!form.completedDate) form.completedDate = todayISO();
+          } else {
+            form.completedDate = '';
+          }
           renderPicks();
           return;
         }
@@ -6826,6 +6867,9 @@ body.tgt-open{overflow:hidden}
     });
 
     $('#fDate').addEventListener('change', function () { form.date = this.value || todayISO(); $('#formMode').textContent = dstr(form.date) + (form.id ? ' · 수정 중 · ' + form.id : ''); });
+    ['change', 'input'].forEach(function (ev) {
+      $('#fCompletedDate').addEventListener(ev, function () { form.completedDate = this.value || ''; });
+    });
     $('#fSymptomMemo').addEventListener('input', function () {
       form.symptomMemo = this.value; updateSaveHint();
       if (!this.value) this.style.height = '';      /* 보고서체로 늘어난 칸은 비우면 원래대로 */
